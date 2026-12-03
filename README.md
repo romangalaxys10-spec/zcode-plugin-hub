@@ -10,6 +10,10 @@ self-installable: clone it, add it as a plugin marketplace in ZCode
 (**Plugin Marketplace -> Add -> Add Plugin Marketplace**, paste the folder path),
 and install from there.
 
+Every repo in this index is also mirrored on GitLab at
+[gitlab.com/ryzen.advanced](https://gitlab.com/ryzen.advanced) under the same name
+(`zcode-plugin-hub`, `zcode-checkpoints`, and the rest).
+
 Built for and tested with [ZCode](https://zcode.z.ai), the desktop AI coding agent.
 New here? [Try ZCode free](https://zcode.z.ai/invite/ALWM9JUA) or grab a
 [coding plan with 10% off](https://z.ai/subscribe?ic=R0K78RJKNW).
