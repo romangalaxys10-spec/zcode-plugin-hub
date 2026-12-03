@@ -32,6 +32,8 @@ Independent Python/Swift-free implementations; Android/Termux parts stay on the 
 | [cloud-env](https://github.com/romangalaxys10-spec/zcode-cloud-env) | Per-repo tmux environment that outlives ZCode. Optional SSH host. Needs tmux |
 | [net-inspector](https://github.com/romangalaxys10-spec/zcode-net-inspector) | Who is the agent talking to: lsof/nettop of MCP/agent processes. Not a TLS MITM |
 | [android-phone](https://github.com/romangalaxys10-spec/zcode-android-phone) | ADB control of a real Android phone: tap, type, screenshot, UI tree. AntiGem not required on the phone |
+| [stitch-ui](https://github.com/romangalaxys10-spec/zcode-stitch-ui) | Google Stitch UI design MCP preset. Set STITCH_API_KEY in the environment |
+| [jarvis-voice](https://github.com/romangalaxys10-spec/zcode-jarvis-voice) | Spoken Jarvis updates on macOS via `say`. Pairs with jarvis-tasks. No wake word |
 
 ## Productivity
 

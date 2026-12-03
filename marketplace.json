@@ -82,6 +82,22 @@
       "category": "developer-tools"
     },
     {
+      "name": "stitch-ui",
+      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-stitch-ui" },
+      "version": "0.1.0",
+      "description": "Google Stitch UI design MCP preset from AntiGem. Set STITCH_API_KEY in the environment.",
+      "displayName": "Stitch UI",
+      "category": "developer-tools"
+    },
+    {
+      "name": "jarvis-voice",
+      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-jarvis-voice" },
+      "version": "0.1.0",
+      "description": "Spoken AntiGem Jarvis updates on macOS via say. Pairs with jarvis-tasks. No wake word, no microphone.",
+      "displayName": "Jarvis Voice",
+      "category": "productivity"
+    },
+    {
       "name": "phone-bridge",
       "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-phone-bridge" },
       "version": "0.1.0",

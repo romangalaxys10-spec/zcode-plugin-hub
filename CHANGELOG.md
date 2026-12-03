@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - 2026-12-03
+
+- Added stitch-ui and jarvis-voice (GitHub create finally cleared).
+
 ## 0.4.0 - 2026-12-03
 
 - New AntiGem workspace section: checkpoints, jarvis-tasks, agent-relay, miniapps, notes, attention-inbox, repo-superagent, cloud-env, net-inspector, android-phone.
