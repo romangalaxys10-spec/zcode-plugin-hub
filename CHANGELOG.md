@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 - 2026-12-03
+
+- New AntiGem workspace section: checkpoints, jarvis-tasks, agent-relay, miniapps, notes, attention-inbox, repo-superagent, cloud-env, net-inspector, android-phone.
+- Root `marketplace.json` so this repo is itself a one-add ZCode marketplace.
+
 ## 0.3.2 - 2026-11-10
 
 - Added rea (reverse engineering via morluto/rea MCP) in a new Security & reverse engineering section.

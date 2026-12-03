@@ -14,6 +14,25 @@ Built for and tested with [ZCode](https://zcode.z.ai), the desktop AI coding age
 New here? [Try ZCode free](https://zcode.z.ai/invite/ALWM9JUA) or grab a
 [coding plan with 10% off](https://z.ai/subscribe?ic=R0K78RJKNW).
 
+## AntiGem workspace (new Dec 2026)
+
+Ported from [SantoshKurmi/antigem](https://github.com/SantoshKurmi/antigem) and
+[deepseek-ai/dsh-superagent-prototype](https://github.com/deepseek-ai/dsh-superagent-prototype).
+Independent Python/Swift-free implementations; Android/Termux parts stay on the phone.
+
+| Plugin | What it does |
+|--------|--------------|
+| [checkpoints](https://github.com/romangalaxys10-spec/zcode-checkpoints) | AntiGem shadow-git checkpoints: snapshot, diff, restore. Project `.git` untouched |
+| [jarvis-tasks](https://github.com/romangalaxys10-spec/zcode-jarvis-tasks) | AntiGem Jarvis task grammar: delegate, track running/needs-approval/done, never wait in-turn. Wired to inbox + voice |
+| [agent-relay](https://github.com/romangalaxys10-spec/zcode-agent-relay) | Detect and one-shot-ask claude / codex / opencode. Antigravity detect-only |
+| [miniapps](https://github.com/romangalaxys10-spec/zcode-miniapps) | Scaffold, validate and pack AntiGem mini apps (`.agapp`) from the Mac. Unsigned zip |
+| [notes](https://github.com/romangalaxys10-spec/zcode-notes) | AntiGem Notes & To-dos: persistent notes and checklists the agent searches and edits |
+| [attention-inbox](https://github.com/romangalaxys10-spec/zcode-attention-inbox) | Human-in-the-loop queue of approvals and questions. Pairs with phone-bridge |
+| [repo-superagent](https://github.com/romangalaxys10-spec/zcode-repo-superagent) | Team GitHub agent: `@superagent` from an allowlist, worktree brief, human ships. Default dry-run (dsh-superagent) |
+| [cloud-env](https://github.com/romangalaxys10-spec/zcode-cloud-env) | Per-repo tmux environment that outlives ZCode. Optional SSH host. Needs tmux |
+| [net-inspector](https://github.com/romangalaxys10-spec/zcode-net-inspector) | Who is the agent talking to: lsof/nettop of MCP/agent processes. Not a TLS MITM |
+| [android-phone](https://github.com/romangalaxys10-spec/zcode-android-phone) | ADB control of a real Android phone: tap, type, screenshot, UI tree. AntiGem not required on the phone |
+
 ## Productivity
 
 | Plugin | What it does |
@@ -61,7 +80,6 @@ New here? [Try ZCode free](https://zcode.z.ai/invite/ALWM9JUA) or grab a
 | Plugin | What it does |
 |--------|--------------|
 | [deep-research](https://github.com/romangalaxys10-spec/zcode-deep-research) | Multi-source research automation: sub-question fan-out, triangulated contradictions, verdict-first cited brief |
-
 
 ## Security & reverse engineering
 
