@@ -1,0 +1,825 @@
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { openBoard, type Board } from "../src/board/board.ts";
+import { codeVerbs, PackVerbRefused } from "../src/packs/code/calls.ts";
+
+const REPO = "/repos/one/.git";
+/** A message as the page reads it, by its seq; throws on one the snapshot does not list. */
+const posted = (seq: number, b: Board = board) => {
+  const e = b.snapshot(REPO).events.find((x) => x.seq === seq);
+  if (!e) throw new Error(`unknown message #${seq}`);
+  return e;
+};
+const SLICES = [
+  { id: "S1", role: "the board", blockers: [] },
+  { id: "S3", role: "the page", blockers: ["S1"] },
+  { id: "S5", role: "the skill", blockers: [] },
+];
+
+let dir: string;
+let board: Board;
+const opened: Board[] = [];
+
+const another = async (): Promise<Board> => {
+  const b = await openBoard(path.join(dir, "swarm.sqlite"));
+  opened.push(b);
+  return b;
+};
+
+beforeEach(async () => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "swarm-board-"));
+  board = await another();
+});
+
+afterEach(() => {
+  for (const b of opened.splice(0)) b.close();
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+});
+
+const twoMembers = () => {
+  const run = board.openRun({ repo: REPO, group: "review-tool", title: "Review tool", seats: SLICES });
+  const s3 = board.join({ run: run.id, seat: "S3", doing: "page", files: [] }).member;
+  const s5 = board.join({ run: run.id, seat: "S5", doing: "skill", files: [] }).member;
+  board.deliverMentions(s3); // the join events
+  board.deliverMentions(s5);
+  return { run, s3, s5, orchestrator: board.participant("review-tool/orchestrator")! };
+};
+
+test("opens a run and lists its slices", () => {
+  const run = board.openRun({ repo: REPO, group: "review-tool", title: "Review tool", seats: SLICES });
+  assert.equal(run.state, "open");
+  assert.deepEqual(
+    run.seats.map((s) => [s.id, s.state, s.blockers]),
+    [
+      ["S1", "empty", []],
+      ["S3", "empty", ["S1"]],
+      ["S5", "empty", []],
+    ],
+  );
+  // board-split D36: a seat's state follows its member, never set
+  const s1 = board.join({ run: run.id, seat: "S1", doing: "x", files: [] }).member;
+  assert.equal(board.runs()[0].seats[0].state, "working"); // a fresh join counts as moved
+  board.end(s1);
+  assert.equal(board.runs()[0].seats[0].state, "ended");
+});
+
+test("join returns every participant of the repository, both plans", () => {
+  const a = board.openRun({ repo: REPO, group: "review-tool", title: "A", seats: SLICES });
+  const b = board.openRun({ repo: REPO, group: "swarm", title: "B", seats: SLICES });
+  const other = board.openRun({ repo: "/repos/two/.git", group: "elsewhere", title: "C", seats: SLICES });
+  board.join({ run: a.id, seat: "S3", doing: "page", files: [{ path: "src/x.ts" }] });
+  board.join({ run: other.id, seat: "S1", doing: "far away", files: [] });
+  const { member, roster } = board.join({ run: b.id, seat: "S1", doing: "board", files: [] });
+  assert.equal(member.name, "swarm/S1");
+  assert.deepEqual(roster.map((r) => r.name).sort(), ["review-tool/S3", "review-tool/orchestrator", "swarm/S1", "swarm/orchestrator"]);
+  const s3 = roster.find((r) => r.name === "review-tool/S3")!;
+  assert.equal(s3.doing, "page");
+  assert.deepEqual(s3.files, [{ path: "src/x.ts" }]);
+});
+
+test("a mention is delivered in full; a post to nobody is not delivered", () => {
+  const { s3, s5 } = twoMembers();
+  const named = board.post(s3, "@S5 I take src/a.ts first\nthen the rest");
+  board.post(s3, "progress: half way");
+  const d = board.deliverMentions(s5);
+  assert.deepEqual(d.full.map((m) => m.seq), [named.seq]);
+  assert.equal(d.full[0].body, "@S5 I take src/a.ts first\nthen the rest");
+});
+
+test("a member never receives its own message", () => {
+  const { s3 } = twoMembers();
+  board.post(s3, "@S3 note to self");
+  const d = board.deliverMentions(s3);
+  assert.deepEqual(d, { full: [] });
+});
+
+test("a delivery marks delivered, a second is empty", () => {
+  const { s3, s5 } = twoMembers();
+  board.post(s3, "one");
+  board.post(s3, "@S5 two");
+  const first = board.deliverMentions(s5);
+  assert.equal(first.full.length, 1);
+  assert.deepEqual(board.deliverMentions(s5), { full: [] });
+});
+
+test("@swarm reaches its run only, @<plan>/S1 and @<CODE>·S3 cross; @all names nobody (D3)", () => {
+  const { s3, s5 } = twoMembers();
+  const b = board.openRun({ repo: REPO, group: "swarm", title: "B", seats: SLICES });
+  const far = board.join({ run: b.id, seat: "S1", doing: "board", files: [] }).member;
+  board.deliverMentions(far);
+  board.deliverMentions(s3);
+  board.deliverMentions(s5);
+
+  board.post(s3, "@swarm rebase on the target");
+  assert.equal(board.deliverMentions(s5).full.length, 1);
+  assert.deepEqual(board.deliverMentions(far), { full: [] }); // another run's plain talk never reaches it (D2)
+
+  assert.deepEqual(board.post(s3, "@all anyone?").mentions, []);
+  assert.equal(board.deliverMentions(s5).full.length, 0);
+  assert.deepEqual(board.deliverMentions(far), { full: [] });
+
+  board.post(s3, "@swarm/S1 your schema touches mine");
+  assert.equal(board.deliverMentions(far).full.length, 1);
+  assert.equal(board.deliverMentions(s5).full.length, 0);
+
+  board.post(far, "@RT·S3 agreed, I go second"); // the plan code of review-tool (D30)
+  assert.equal(board.deliverMentions(s3).full.length, 1);
+});
+
+test("wait resolves within 100 ms of a post for it", async () => {
+  const { s3, s5 } = twoMembers();
+  // the post through the same board, as the server commits every call in its one process (swarm-relay D14)
+  let posted = 0;
+  setTimeout(() => {
+    posted = Date.now();
+    board.post(s3, "@S5 done with src/a.ts");
+  }, 300);
+  const d = await board.wait(s5, { timeoutMs: 5000 });
+  const latency = Date.now() - posted;
+  assert.equal(d.full.length, 1);
+  // 100 ms here; a loaded CI runner widens it through SWARM_TEST_WAKE_BOUND_MS (verify.yml), never below 100
+  const bound = Math.max(100, Number(process.env.SWARM_TEST_WAKE_BOUND_MS) || 0);
+  assert.ok(latency < bound, `woke after ${latency} ms (bound ${bound} ms)`);
+});
+
+test("wait resolves empty on timeout", async () => {
+  const { s5 } = twoMembers();
+  const t0 = Date.now();
+  const d = await board.wait(s5, { timeoutMs: 150 });
+  assert.deepEqual(d, { full: [] });
+  assert.ok(Date.now() - t0 >= 140);
+});
+
+test("a mentions-only wait: an event or a post to someone else does not end it, a mention does", async () => {
+  const { s3, s5 } = twoMembers();
+  const poster = await another();
+  const s3There = poster.participant(s3.name)!;
+  const waiting = board.wait(s5, { timeoutMs: 5000, mentionsOnly: true });
+  let done = false;
+  void waiting.then(() => (done = true));
+  await new Promise((r) => setTimeout(r, 100));
+  poster.setDoing(s3There, "the sidebar"); // an event to nobody
+  poster.post(s3There, "@S1 not for S5"); // a message for someone else
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(done, false, "what is not for S5 ended its wait");
+  poster.post(s3There, "@S5 your turn");
+  const d = await waiting;
+  assert.deepEqual(
+    d.full.map((m) => m.body),
+    ["@S5 your turn"],
+  );
+  assert.equal(board.deliverMentions(s5).full.length, 0);
+});
+
+test("a mentions-only wait ends on an urgent post that does not mention it", async () => {
+  const { s5, orchestrator } = twoMembers();
+  const poster = await another();
+  setTimeout(() => poster.post(poster.participant(orchestrator.name)!, "stop: main is red", { kind: "urgent" }), 100);
+  const d = await board.wait(s5, { timeoutMs: 5000, mentionsOnly: true });
+  assert.equal(d.full.length, 1);
+  assert.match(d.full.map((m) => m.body).join("\n"), /main is red/);
+});
+
+test("a newer wait of a member, from another process, supersedes the older: it returns empty at once; the newer gets the message", async () => {
+  const { s3, s5 } = twoMembers();
+  const other = await another(); // the foreground wait, in a second process
+  const older = board.wait(s5, { timeoutMs: 10_000, mentionsOnly: true });
+  let olderAt = 0;
+  void older.then(() => (olderAt = Date.now()));
+  await new Promise((r) => setTimeout(r, 100));
+  const t0 = Date.now();
+  const newer = other.wait(other.participant(s5.name)!, { timeoutMs: 10_000, mentionsOnly: true });
+  assert.deepEqual(await older, { full: [], superseded: true });
+  // S31: another process hears the newer wait by the store's watch, at once; a watch event can be missed, and then the
+  // re-read every WAIT_POLL_MS (board.ts, 1000 ms) catches it: the promise is "at most one poll late", so the bound is
+  // one poll period plus the poll already in flight when the event was missed, never the poll period itself
+  const WAIT_POLL_MS = 1000;
+  assert.ok(olderAt - t0 < 2 * WAIT_POLL_MS, `superseded after ${olderAt - t0} ms`);
+  board.post(s3, "@S5 rebase onto abc");
+  const d = await newer;
+  assert.equal(d.superseded, undefined);
+  assert.deepEqual(d.full.map((m) => m.body), ["@S5 rebase onto abc"]);
+  assert.deepEqual(board.deliverMentions(s5), { full: [] }, "the message was taken by the newer wait only");
+});
+
+test("a superseded wait leaves the newer one's state: listening while a mentions wait is pending, waiting for a plain one", async () => {
+  const { s5 } = twoMembers();
+  const watcher = await another();
+  // board-split D49: the state is read where the wait is held (the server, in production)
+  const s5Of = () => watcher.snapshot(REPO).roster.find((r) => r.member === s5.name)!;
+  const listener = board.wait(s5, { timeoutMs: 10_000, mentionsOnly: true });
+  const foreground = watcher.wait(watcher.participant(s5.name)!, { timeoutMs: 400 });
+  assert.equal((await listener).superseded, true);
+  assert.deepEqual([s5Of().state, s5Of().listening], ["working", false]);
+  await foreground;
+  assert.deepEqual([s5Of().state, s5Of().listening], ["working", false]);
+  const first = board.wait(s5, { timeoutMs: 10_000, mentionsOnly: true });
+  const second = watcher.wait(watcher.participant(s5.name)!, { timeoutMs: 400, mentionsOnly: true });
+  assert.equal((await first).superseded, true);
+  // D49: a held wait with no link to say it is a background listener reads waiting
+  assert.deepEqual([s5Of().state, s5Of().listening], ["working", true]);
+  await second;
+  assert.equal(s5Of().listening, false);
+});
+
+test("end releases a pending wait of that member, empty, at once", async () => {
+  const { s5 } = twoMembers();
+  const other = await another(); // end from a second connection, as the member's next call would
+  const waiting = board.wait(s5, { timeoutMs: 10_000, mentionsOnly: true });
+  await new Promise((r) => setTimeout(r, 100));
+  const t0 = Date.now();
+  other.end(other.participant(s5.name)!);
+  const d = await waiting;
+  assert.deepEqual(d, { full: [], ended: true });
+  assert.ok(Date.now() - t0 < 1000, `released after ${Date.now() - t0} ms`);
+});
+
+test("post by an ended member throws", () => {
+  const { s3 } = twoMembers();
+  board.end(s3);
+  assert.throws(() => board.post(s3, "late"), /review-tool\/S3 has ended/);
+});
+
+test("an agreement is a message of kind agreement", () => {
+  const { s3, s5 } = twoMembers();
+  const m = board.post(s3, "@S5 I own src/a.ts until my merge", { kind: "agreement", about: "src/a.ts" });
+  assert.equal(posted(m.seq).kind, "agreement");
+  assert.equal(posted(m.seq).about, "src/a.ts");
+  assert.equal(board.deliverMentions(s5).full[0].kind, "agreement");
+});
+
+// ── claims, reconcile, the merge lock (Seat 2) ──────────────────────────────────
+
+const wt = (name: string): string => path.resolve(`/worktrees/${name}`);
+
+/** S3 holds src/a.ts, S5 holds src/b.ts, as their links' changes set them (spec §7); each in its own worktree. */
+const claimed = () => {
+  const run = board.openRun({ repo: REPO, group: "review-tool", title: "Review tool", seats: SLICES });
+  const s3 = board.join({ run: run.id, seat: "S3", doing: "the page", files: [], place: wt("s3") }).member;
+  const s5 = board.join({ run: run.id, seat: "S5", doing: "the skill", files: [], place: wt("s5") }).member;
+  codeVerbs(board).changes(s3, ["src/a.ts"]);
+  codeVerbs(board).changes(s5, ["src/b.ts"]);
+  board.deliverMentions(s3);
+  board.deliverMentions(s5);
+  return { run, s3, s5 };
+};
+const holdersOf = (rel: string): string[] => board.snapshot(REPO).files.find((f) => f.path === rel)?.holders ?? [];
+
+test("spec §7: changes set the holdings, new paths held and gone ones released; a new path another holds is posted once, to the member whose change came second", () => {
+  const { s3, s5 } = claimed();
+  assert.deepEqual(codeVerbs(board).changes(s5, ["src/b.ts", "src/c.ts"]), []);
+  assert.deepEqual(holdersOf("src/c.ts"), ["review-tool/S5"]);
+  codeVerbs(board).changes(s5, ["src/c.ts"]);
+  assert.deepEqual(holdersOf("src/b.ts"), [], "a path gone from the set is released");
+  // S5's worktree now changes src/a.ts too, which S3 holds: one overlap, to S5, naming both
+  const overlaps = codeVerbs(board).changes(s5, ["src/c.ts", "src/a.ts"]);
+  assert.deepEqual(overlaps.map((o) => [o.path, o.holder]), [["src/a.ts", "review-tool/S3"]]);
+  const m = posted(overlaps[0].seq);
+  assert.deepEqual(m.mentions, ["review-tool/S5"]);
+  assert.deepEqual(m.meta, { holder: "review-tool/S3", writer: "review-tool/S5" });
+  assert.equal(m.about, "src/a.ts");
+  assert.equal(m.event, "flag");
+  assert.deepEqual(holdersOf("src/a.ts"), ["review-tool/S3", "review-tool/S5"]);
+  // the holder is not woken by the overlap: it hears once, through the agreement that settles it
+  assert.deepEqual(board.deliverMentions(s3).full.map((x) => x.seq), []);
+  assert.deepEqual(board.deliverMentions(s5).full.map((x) => x.seq), [overlaps[0].seq]);
+  const agreed = board.post(s5, "@S3 you keep the top, I append below", { kind: "agreement", about: "src/a.ts" });
+  assert.deepEqual(board.deliverMentions(s3).full.map((x) => x.seq), [agreed.seq]);
+  // the same set again, or the path dropped and taken again: no second post
+  assert.deepEqual(codeVerbs(board).changes(s5, ["src/c.ts", "src/a.ts"]), []);
+  codeVerbs(board).changes(s5, ["src/c.ts"]);
+  assert.deepEqual(codeVerbs(board).changes(s5, ["src/c.ts", "src/a.ts"]), []);
+});
+
+test("spec §7: an agreement between the two about the path: no overlap post", () => {
+  const { s3 } = claimed();
+  board.post(s3, "@S5 S3 first, then S5", { about: "src/b.ts", kind: "agreement" });
+  assert.deepEqual(codeVerbs(board).changes(s3, ["src/a.ts", "src/b.ts"]), []);
+  assert.deepEqual(holdersOf("src/b.ts"), ["review-tool/S5", "review-tool/S3"]);
+});
+
+test("merged mentions every other holder of a shared path", () => {
+  const { run, s3, s5 } = claimed();
+  const s1 = board.join({ run: run.id, seat: "S1", doing: "board", files: [], place: wt("s1") }).member;
+  codeVerbs(board).changes(s1, ["src/a.ts"]);
+  codeVerbs(board).changes(s5, ["src/b.ts", "src/a.ts"]);
+  for (const p of [s1, s3, s5]) board.deliverMentions(p);
+  codeVerbs(board).lockMerge(s3);
+  codeVerbs(board).merged(s3, "abc123", ["src/a.ts"]);
+  const m = board.deliverMentions(s5).full[0];
+  assert.match(m.body, /^merged abc123: your delivery brings it in; rebase now only if you need it./);
+  assert.deepEqual([...m.mentions].sort(), ["review-tool/S1", "review-tool/S5"]);
+  assert.equal(board.deliverMentions(s1).full[0].seq, m.seq);
+});
+
+test("a member is given a funny name at join, unique on the repository; @Name mentions it (D43)", () => {
+  const run = board.openRun({ repo: REPO, group: "review-tool", title: "R", seats: SLICES });
+  const other = board.openRun({ repo: REPO, group: "swarm", title: "B", seats: [{ id: "S1", blockers: [] }] });
+  const many = Array.from({ length: 30 }, (_, i) => { board.addSeat(run.id, { id: `T${i}`, blockers: [] }); return board.join({ run: run.id, seat: `T${i}`, doing: "x", files: [] }).member; });
+  const far = board.join({ run: other.id, seat: "S1", doing: "y", files: [] }).member;
+  const nicks = [...many, far].map((p) => p.nick);
+  assert.ok(nicks.every((n) => /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(n)), nicks.join(", "));
+  assert.equal(new Set(nicks).size, nicks.length, "unique among the repository's active members");
+  // the orchestrator is given one at open too (D17), unique with the members'
+  const orch = board.participant("review-tool/orchestrator")!.nick;
+  assert.match(orch, /^[A-Z][a-z]+ [A-Z][a-z]+$/);
+  assert.ok(!nicks.includes(orch));
+  // kept for the run: a second join of the seat keeps it
+  assert.equal(board.join({ run: run.id, seat: "T0", doing: "again", files: [] }).member.nick, many[0].nick);
+  assert.equal(board.roster(REPO).find((r) => r.name === far.name)!.nick, far.nick);
+  // @SleepyOtter is a mention of that member, across plans
+  const m = board.post(many[1], `@${far.nick.replace(" ", "")} your schema`);
+  assert.deepEqual(m.mentions, [far.name]);
+});
+
+test("end releases the holdings", () => {
+  const { s3 } = claimed();
+  board.end(s3);
+  assert.deepEqual(holdersOf("src/a.ts"), []);
+});
+
+test("grants the lock to one member at a time", () => {
+  const { s3, s5 } = claimed();
+  assert.deepEqual(codeVerbs(board).lockMerge(s3), { granted: true });
+  assert.deepEqual(codeVerbs(board).lockMerge(s5), { granted: false, holder: "review-tool/S3" });
+  assert.deepEqual(codeVerbs(board).lockMerge(s3), { granted: true });
+  codeVerbs(board).merged(s3, "abc123", ["src/a.ts"]);
+  assert.deepEqual(codeVerbs(board).lockMerge(s5), { granted: true });
+});
+
+test("a member refused the lock hears its release by merged in a mentions-only wait (D65)", async () => {
+  const { s3, s5 } = claimed();
+  assert.deepEqual(codeVerbs(board).lockMerge(s3), { granted: true });
+  assert.deepEqual(codeVerbs(board).lockMerge(s5), { granted: false, holder: "review-tool/S3" });
+  const merger = await another();
+  // S3 merged a file S5 neither holds nor declared: only the refusal makes S5 a reader
+  setTimeout(() => codeVerbs(merger).merged(merger.participant(s3.name)!, "abc123", ["src/a.ts"]), 100);
+  const d = await board.wait(s5, { timeoutMs: 5000, mentionsOnly: true });
+  assert.equal(d.full.length, 1);
+  assert.match(d.full[0].body, /the merge lock is free: @review-tool\/S5/);
+  assert.ok(d.full[0].mentions.includes("review-tool/S5"));
+  // the record is cleared: the next merge does not mention S5 again
+  assert.deepEqual(codeVerbs(board).lockMerge(s3), { granted: true });
+  codeVerbs(board).merged(s3, "def456", ["src/a.ts"]);
+  assert.equal(board.deliverMentions(s5).full.length, 0);
+});
+
+test("a member refused the lock hears its release by the holder's end (D65)", async () => {
+  const { s3, s5 } = claimed();
+  assert.deepEqual(codeVerbs(board).lockMerge(s3), { granted: true });
+  assert.deepEqual(codeVerbs(board).lockMerge(s5), { granted: false, holder: "review-tool/S3" });
+  const ender = await another();
+  setTimeout(() => ender.end(ender.participant(s3.name)!), 100);
+  const d = await board.wait(s5, { timeoutMs: 5000, mentionsOnly: true });
+  assert.equal(d.full.length, 1);
+  assert.match(d.full[0].body, /the merge lock is free: @review-tool\/S5/);
+  assert.deepEqual(codeVerbs(board).lockMerge(s5), { granted: true });
+});
+
+test("a refusal recorded under one holder is not carried to the next (D65)", () => {
+  const { run, s3, s5 } = claimed();
+  const s1 = board.join({ run: run.id, seat: "S1", doing: "board", files: [], place: wt("s1") }).member;
+  board.deliverMentions(s3);
+  board.deliverMentions(s5);
+  board.deliverMentions(s1);
+  codeVerbs(board).lockMerge(s3);
+  codeVerbs(board).lockMerge(s5); // refused under S3
+  board.end(s3); // tells S5, clears the record
+  assert.equal(board.deliverMentions(s5).full.length, 1);
+  assert.deepEqual(codeVerbs(board).lockMerge(s1), { granted: true });
+  codeVerbs(board).merged(s1, "abc123", ["src/c.ts"]);
+  assert.equal(board.deliverMentions(s5).full.length, 0, "S5 was not refused under S1");
+});
+
+test("merged releases the lock and mentions holders and declarers", () => {
+  const { run, s3, s5 } = claimed();
+  // S1 declares src/b.ts, which S5 holds: a declarer, not a holder
+  const s1 = board.join({ run: run.id, seat: "S1", doing: "board", files: [{ path: "src/b.ts" }], place: wt("s1") }).member;
+  board.deliverMentions(s3);
+  board.deliverMentions(s5);
+  board.deliverMentions(s1);
+  const merger = board.participant("review-tool/orchestrator")!;
+  assert.deepEqual(codeVerbs(board).lockMerge(merger), { granted: true });
+  codeVerbs(board).merged(merger, "abc123", ["src/b.ts"]);
+  assert.deepEqual(codeVerbs(board).lockMerge(s3), { granted: true }, "the lock was released");
+
+  const forS5 = board.deliverMentions(s5).full;
+  const forS1 = board.deliverMentions(s1).full;
+  assert.equal(forS5.length, 1);
+  assert.equal(forS1.length, 1);
+  assert.equal(forS5[0].seq, forS1[0].seq);
+  assert.match(forS5[0].body, /^merged abc123: your delivery brings it in; rebase now only if you need it./);
+  assert.deepEqual([...forS5[0].mentions].sort(), ["review-tool/S1", "review-tool/S5"]);
+  // S3 neither holds nor declared src/b.ts: not delivered
+  assert.equal(board.deliverMentions(s3).full.length, 0);
+});
+
+test("identify resolves the live member from its worktree, a subdirectory included (D28)", () => {
+  const { s3, s5 } = claimed();
+  assert.equal(board.identify({ place: path.join(wt("s3"), "src") })?.name, s3.name);
+  assert.equal(board.identify({ place: wt("s5") })?.name, s5.name);
+  assert.equal(board.identify({}), null);
+  board.end(s5);
+  assert.equal(board.identify({ place: wt("s5") }), null);
+});
+
+test("unknown run and member are named", () => {
+  assert.throws(() => board.join({ run: 42, seat: "S1", doing: "x", files: [] }), /unknown run 42/);
+  assert.equal(board.participant("nobody/S9"), null);
+});
+
+// ── the page's view: repos, snapshot, onChange (Seat 3, D39) ─────────────────────
+
+test("a snapshot shows two plans on one repository", () => {
+  const { s3 } = claimed();
+  const other = board.openRun({ repo: REPO, group: "swarm", title: "B", seats: SLICES });
+  const s1 = board.join({ run: other.id, seat: "S1", doing: "board", files: [], place: wt("swarm-s1") }).member;
+  codeVerbs(board).changes(s1, ["src/api.ts"]);
+  board.post(s3, "@swarm/S1 one thread", { about: "src/a.ts" });
+  codeVerbs(board).lockMerge(s1);
+
+  const snap = board.snapshot(REPO);
+  assert.equal(snap.repo, REPO);
+  assert.equal(snap.name, "one");
+  assert.deepEqual(
+    snap.runs.map((r) => [r.plan, r.code, r.title, r.open, r.members, r.done, r.of]),
+    [
+      ["review-tool", "RT", "Review tool", true, 2, 0, 3],
+      ["swarm", "SW", "B", true, 1, 0, 3],
+    ],
+  );
+  assert.deepEqual(Object.keys(snap.queues).sort(), ["review-tool", "swarm"]);
+  assert.deepEqual(
+    snap.queues["review-tool"].map((q) => [q.seat, q.role, q.state, q.blockers, q.member]),
+    [
+      ["S1", "the board", "empty", [], null],
+      ["S3", "the page", "working", ["S1"], "review-tool/S3"],
+      ["S5", "the skill", "working", [], "review-tool/S5"],
+    ],
+  );
+  const by = Object.fromEntries(snap.roster.map((r) => [r.member, r]));
+  assert.deepEqual(Object.keys(by).sort(), ["review-tool/S3", "review-tool/S5", "review-tool/orchestrator", "swarm/S1", "swarm/orchestrator"]);
+  assert.equal(by["review-tool/orchestrator"].state, "working"); // the orchestrator owes its run
+  assert.equal(by["review-tool/S3"].state, "working");
+  assert.equal(by["review-tool/S3"].role, "the page");
+  assert.equal(by["review-tool/S3"].doing, "the page");
+  assert.deepEqual(by["review-tool/S3"].files, [{ path: "src/a.ts", shared: false }]);
+  // the lock is the code pack's fact, beside the state: its holder reads merging
+  assert.deepEqual([by["swarm/S1"].state, by["swarm/S1"].fact], ["working", "merging"]);
+  assert.deepEqual(by["swarm/S1"].files, [{ path: "src/api.ts", shared: false }]);
+  assert.deepEqual(snap.lock && snap.lock.holder, "swarm/S1");
+  const last = snap.events.at(-1)!;
+  assert.deepEqual([last.kind, last.from, last.body, last.about], ["msg", "review-tool/S3", "@swarm/S1 one thread", "src/a.ts"]);
+  assert.ok(snap.events.every((e, i) => i === 0 || e.seq > snap.events[i - 1].seq), "oldest first");
+  // another repository is not in it, and an unknown one is named
+  assert.throws(() => board.snapshot("/repos/none/.git"), /no project \/repos\/none\/\.git/);
+});
+
+test("a member's state: ended, working", async () => {
+  const { run, s3, s5 } = claimed();
+  const waiting = board.wait(s5, { timeoutMs: 400 });
+  // board-split D49: waiting is the held wait, read where it is held
+  assert.equal(board.snapshot(REPO).roster.find((r) => r.member === s5.name)!.state, "working");
+  await waiting;
+  board.end(s5);
+  const by = Object.fromEntries(board.snapshot(REPO).roster.map((r) => [r.member, r.state]));
+  assert.equal(by[s5.name], "ended");
+  assert.equal(by[s3.name], "working");
+  assert.equal(board.runs().find((r) => r.id === run.id)!.seats.find((x) => x.id === "S5")!.state, "ended");
+});
+
+test("a pending mentions-only wait is listening; working while its open call is another (D49), a plain wait is waiting", async () => {
+  const { s5 } = twoMembers();
+  const s5Of = () => board.snapshot(REPO).roster.find((r) => r.member === s5.name)!;
+  assert.equal(s5Of().listening, false);
+  const listening = board.wait(s5, { timeoutMs: 300, mentionsOnly: true });
+  const t = Date.now();
+  board.recordActivity(s5.run, "S5", { grewAt: t, tokens: 0, context: null, openTool: { name: "Bash", target: "npm test", since: t, boardWait: false }, lastTool: null, finished: false }, new Date(t));
+  assert.deepEqual([s5Of().state, s5Of().listening], ["working", true]);
+  await listening;
+  assert.equal(s5Of().listening, false);
+  board.recordActivity(s5.run, "S5", { grewAt: t, tokens: 0, context: null, openTool: { name: "Bash", target: "swarm wait", since: t, boardWait: true }, lastTool: null, finished: false }, new Date(t));
+  const waiting = board.wait(s5, { timeoutMs: 300 });
+  assert.deepEqual([s5Of().state, s5Of().listening], ["working", false]);
+  await waiting;
+  assert.equal(s5Of().state, "working");
+});
+
+test("a closed run stays in repos() within the retention, however many closed after it (D46)", () => {
+  const first = board.openRun({ repo: REPO, group: "old", title: "Old", seats: SLICES });
+  board.closeRun(first.id);
+  const open = board.openRun({ repo: "/repos/two/.git", group: "live", title: "Live", seats: SLICES });
+  let repos = board.repos();
+  assert.deepEqual(repos.map((r) => r.repo), ["/repos/two/.git", REPO], "a repository with an open run first");
+  assert.deepEqual(repos[1].runs.map((r) => [r.plan, r.open]), [["old", false]]);
+  assert.equal(board.snapshot(REPO).roster.find((r) => r.member === "old/orchestrator")!.state, "ended");
+  // ten later closed runs no longer push it out; the open one stays first
+  for (let i = 0; i < 10; i++) board.closeRun(board.openRun({ repo: "/repos/three/.git", group: `p${i}`, title: "x", seats: SLICES }).id);
+  repos = board.repos();
+  assert.deepEqual(repos.map((r) => r.repo), ["/repos/two/.git", "/repos/three/.git", REPO]);
+  assert.equal(repos[1].runs.length, 10);
+  assert.ok(repos[0].runs.some((r) => r.run === open.id));
+});
+
+test("each write fires onChange once with its repository", async () => {
+  const watcher = await another(); // a second connection: the page server's
+  const seen: string[] = [];
+  const off = watcher.onChange((repo) => seen.push(repo));
+  const settle = async (what: string): Promise<void> => {
+    const t0 = Date.now();
+    while (!seen.length && Date.now() - t0 < 1500) await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 150)); // a second call would land here
+    assert.deepEqual(seen, [REPO], `${what}: ${JSON.stringify(seen)}`);
+    seen.length = 0;
+  };
+  const run = board.openRun({ repo: REPO, group: "review-tool", title: "R", seats: SLICES });
+  await settle("open a run");
+  const s3 = board.join({ run: run.id, seat: "S3", doing: "page", files: [], place: wt("s3") }).member;
+  await settle("join");
+  board.post(s3, "hello");
+  await settle("post");
+  codeVerbs(board).changes(s3, ["src/new.ts"]);
+  await settle("held by changes");
+  codeVerbs(board).changes(s3, []);
+  await settle("released by changes");
+  codeVerbs(board).lockMerge(s3);
+  await settle("lock taken");
+  codeVerbs(board).merged(s3, "abc", ["src/a.ts"]);
+  await settle("lock released");
+  board.end(s3);
+  await settle("end");
+  board.closeRun(run.id);
+  await settle("close the run");
+  off();
+});
+
+// plan D55 (4): a fact write moves the version in its own write, so a snapshot reader hears it within one tick
+test("a link fact written reaches an onChange reader within one tick, its link up and its link down", async () => {
+  const run = board.openRun({ repo: REPO, group: "review-tool", title: "R", seats: SLICES });
+  board.join({ run: run.id, seat: "S3", doing: "page", files: [], place: wt("s3") });
+  const watcher = await another();
+  const seen: string[] = [];
+  const off = watcher.onChange((repo) => seen.push(repo));
+  const heard = async (what: string): Promise<void> => {
+    const t0 = Date.now();
+    while (!seen.length && Date.now() - t0 < 1500) await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(seen, [REPO], `${what}: ${JSON.stringify(seen)}`);
+    seen.length = 0;
+  };
+  board.recordLink(run.id, "S3", { connected: true, lostAt: null });
+  await heard("link up");
+  board.recordLink(run.id, "S3", { connected: false, lostAt: Date.now() });
+  await heard("link down");
+  off();
+});
+
+test("calls counts every board call of a member, one each, a wait's looks none (D66)", async () => {
+  const { s3, s5 } = claimed();
+  const calls = () => board.snapshot(REPO).roster.find((r) => r.member === s3.name)!.calls;
+  const step = (what: string, call: () => unknown): void => {
+    const before = calls();
+    call();
+    assert.equal(calls(), before + 1, what);
+  };
+  step("post", () => board.post(s3, "@S5 a word"));
+  step("agree", () => board.post(s3, "S3 changes c.ts", { kind: "agreement", with: ["orchestrator"] }));
+  step("doing", () => board.setDoing(s3, "the tests"));
+  board.post(s5, "@S3 hello");
+  step("merge-lock", () => codeVerbs(board).lockMerge(s3));
+  step("merged", () => codeVerbs(board).merged(s3, "abc123", []));
+  board.deliverMentions(s3); // nothing left for s3: the wait below times out after several looks
+  const before = calls();
+  await board.wait(s3, { timeoutMs: 1300 }); // more than one look: the poll runs every second
+  assert.equal(calls(), before + 1, "wait");
+  step("end", () => board.end(s3));
+  // a refused call counts none
+  const after = calls();
+  assert.throws(() => board.post(s3, "too late"));
+  assert.equal(calls(), after);
+});
+
+test("an ended member's doing says how it ended, and its end time is kept (D66)", () => {
+  const { s3, s5 } = claimed();
+  board.setDoing(s3, "writing src/cli.js");
+  board.setDoing(s5, "writing src/b.ts");
+  assert.deepEqual(codeVerbs(board).lockMerge(s3), { granted: true });
+  codeVerbs(board).merged(s3, "abc123", []);
+  board.end(s3);
+  board.end(s5);
+  const by = Object.fromEntries(board.snapshot(REPO).roster.map((r) => [r.member, r]));
+  assert.equal(by[s3.name].doing, "merged and ended");
+  assert.equal(by[s5.name].doing, "ended");
+  for (const r of [by[s3.name], by[s5.name]]) {
+    assert.ok(r.ended && Date.parse(r.ended) >= Date.parse(r.joined), `${r.member} ended ${r.ended}`);
+  }
+});
+
+test("a member joined again starts unmerged and live (D66)", () => {
+  const { run, s3 } = claimed();
+  codeVerbs(board).lockMerge(s3);
+  codeVerbs(board).merged(s3, "abc123", []);
+  board.end(s3);
+  const again = board.join({ run: run.id, seat: "S3", doing: "a second pass", files: [], place: wt("s3") }).member;
+  assert.equal(board.snapshot(REPO).roster.find((r) => r.member === again.name)!.ended, null);
+  board.end(again);
+  assert.equal(board.snapshot(REPO).roster.find((r) => r.member === again.name)!.doing, "ended");
+});
+
+test("a run and its slices carry their links, opaque, to the snapshot (D44)", () => {
+  board.openRun({
+    repo: REPO,
+    group: "review-tool",
+    title: "R",
+    link: "http://localhost:4321/d/12",
+    seats: [
+      { id: "S1", blockers: [], link: "http://localhost:4321/d/13" },
+      { id: "S3", blockers: ["S1"] },
+    ],
+  });
+  const snap = board.snapshot(REPO);
+  assert.equal(snap.runs[0].link, "http://localhost:4321/d/12");
+  assert.deepEqual(snap.queues["review-tool"].map((q) => [q.seat, q.link]), [["S1", "http://localhost:4321/d/13"], ["S3", null]]);
+  assert.equal(board.runs()[0].link, "http://localhost:4321/d/12");
+});
+
+// One conversation (plan D1, D2): every item carries its author's run; another run's member is
+// reached only by what is its own.
+const twoRuns = () => {
+  const { run, s3, s5 } = twoMembers();
+  const other = board.openRun({ repo: REPO, group: "swarm", title: "B", seats: SLICES });
+  const far = board.join({ run: other.id, seat: "S1", doing: "board", files: [] }).member;
+  const near = board.join({ run: other.id, seat: "S3", doing: "page", files: [] }).member;
+  for (const p of [s3, s5, far, near]) board.deliverMentions(p);
+  return { run, other, s3, s5, far, near };
+};
+
+test("the hard rule: run A's plain post reaches run B in no way; a mention, an agreement about a held path and an urgent post do (D2)", () => {
+  const { run, s3, s5, far } = twoRuns();
+  const m = board.post(s3, "@S5 I take the header");
+  assert.equal(m.run, run.id);
+  assert.equal(board.deliverMentions(s5).full.length, 1);
+  assert.deepEqual(board.deliverMentions(far), { full: [] });
+  board.post(s3, "nothing for anyone");
+  board.setDoing(s3, "the header"); // an event to nobody
+  assert.equal(board.deliverMentions(s5).full.length, 0);
+  assert.deepEqual(board.deliverMentions(far), { full: [] });
+
+  const mention = board.post(s3, "@SW·S1 your schema touches mine");
+  assert.deepEqual(board.deliverMentions(far).full.map((x) => x.seq), [mention.seq]);
+
+  codeVerbs(board).changes(far, ["src/x.ts"]);
+  const agreement = board.post(s3, "S1 first, then S3", { about: "src/x.ts", kind: "agreement", with: ["orchestrator"] });
+  assert.deepEqual(board.deliverMentions(far).full.map((x) => x.seq), [agreement.seq]);
+
+  board.end(s5);
+  assert.deepEqual(board.deliverMentions(far).full, []);
+
+  board.post(s3, "fire", { kind: "urgent" });
+  const urgent = board.deliverMentions(far);
+  assert.equal(urgent.full.length, 1);
+  assert.match(urgent.full[0].body, /fire/);
+});
+
+test("a mention across runs keeps its author's run and ends the other member's wait --mentions", async () => {
+  const { run, s3, far } = twoRuns();
+  const waiting = board.wait(far, { mentionsOnly: true, timeoutMs: 5000 });
+  const m = board.post(s3, "@swarm/S1 your schema touches mine");
+  assert.equal(m.run, run.id);
+  const got = await waiting;
+  assert.deepEqual(got.full.map((x) => x.seq), [m.seq]);
+});
+
+test("@<CODE> across runs reaches every member of that run, and no one of the sender's (D3)", () => {
+  const { s3, s5, far, near } = twoRuns();
+  const m = board.post(s3, "@SW the schema moved");
+  assert.deepEqual(m.mentions, ["swarm/*"]);
+  assert.equal(board.deliverMentions(far).full.length, 1);
+  assert.equal(board.deliverMentions(near).full.length, 1);
+  assert.deepEqual(board.deliverMentions(s5).full, []); // its own run's talk, not to it
+});
+
+test("an event keeps its author's run; the snapshot's events carry run, its members lastCall (D13, D21)", () => {
+  const { run, s3, s5, far } = twoRuns();
+  board.setDoing(s3, "the header");
+  assert.deepEqual(board.deliverMentions(s5), { full: [] });
+  assert.deepEqual(board.deliverMentions(far), { full: [] });
+  const snap = board.snapshot(REPO);
+  const doing = snap.events.find((e) => e.body === "doing: the header")!;
+  assert.equal(doing.run, run.id);
+  assert.ok(snap.events.every((e) => typeof e.run === "number"));
+  for (const r of snap.roster) assert.ok(!Number.isNaN(Date.parse(r.lastCall)), r.member);
+  assert.deepEqual(snap.runs.map((r) => [r.kind, r.group]), [["plan", "review-tool"], ["plan", "swarm"]]);
+});
+
+test("a closed run refuses a post", () => {
+  const { run, s3 } = twoRuns();
+  board.closeRun(run.id);
+  assert.throws(() => board.post(s3, "late"), new RegExp(`run ${run.id} is closed|has ended`));
+});
+
+test("endorse backs an agreement: a mention of its author, its about copied", () => {
+  const { s3, s5 } = twoRuns();
+  const a = board.post(s3, "S3 changes the header, S5 the footer", { about: "src/page.ts", kind: "agreement", with: ["orchestrator"] });
+  const e = board.endorse(s5, a.seq);
+  assert.equal(e.kind, "endorsement");
+  assert.equal(e.body, `endorses #${a.seq}`);
+  assert.equal(e.about, "src/page.ts");
+  assert.equal(e.endorses, a.seq);
+  assert.deepEqual(e.mentions, [s3.name]);
+  assert.equal(board.deliverMentions(s3).full.some((x) => x.seq === e.seq), true);
+  assert.equal(board.endorse(s5, a.seq).endorses, a.seq); // twice, recorded twice
+  const plain = board.post(s3, "just talk");
+  assert.throws(() => board.endorse(s5, plain.seq), new RegExp(`#${plain.seq} is not an agreement`));
+  assert.throws(() => board.endorse(s3, a.seq), /your own agreement/);
+});
+
+test("an agreement about a path held by members of two runs keeps its author's run and reaches the other holder", () => {
+  const { run, other, s3, far } = twoRuns();
+  codeVerbs(board).changes(far, ["src/x.ts"]);
+  codeVerbs(board).changes(s3, ["src/x.ts"]);
+  const a = board.post(far, "S1 first, then S3", { about: "src/x.ts", kind: "agreement", with: ["orchestrator"] });
+  assert.equal(a.run, other.id);
+  assert.ok(board.deliverMentions(s3).full.some((x) => x.seq === a.seq));
+  const e = board.endorse(s3, a.seq);
+  assert.equal(e.run, run.id);
+  assert.ok(board.deliverMentions(far).full.some((x) => x.seq === e.seq));
+});
+
+// A brainstorm run (D3, D21, D22): seats with no worktree and no claims.
+test("a brainstorm run refuses files, worktrees and every code verb, writing nothing", () => {
+  const run = board.openRun({ repo: REPO, kind: "brainstorm", group: "ideas", title: "Ideas", seats: [{ id: "critic", role: "critic", blockers: [] }] });
+  assert.equal(run.kind, "brainstorm");
+  const before = JSON.stringify(board.snapshot(REPO));
+  assert.throws(() => board.join({ run: run.id, seat: "critic", doing: "x", files: [{ path: "src/a.ts" }] }), /join: a brainstorm run has no claims/);
+  assert.equal(JSON.stringify(board.snapshot(REPO)), before);
+  const seat = board.join({ run: run.id, seat: "critic", doing: "reading", files: [], place: dir }).member;
+  assert.equal(seat.place, null);
+  assert.equal(seat.kind, "brainstorm");
+  const unchanged = JSON.stringify(board.snapshot(REPO));
+  const verbs: [string, () => unknown][] = [
+    ["changes", () => codeVerbs(board).changes(seat, ["src/a.ts"])],
+    ["lock-merge", () => codeVerbs(board).lockMerge(seat)],
+    ["merged", () => codeVerbs(board).merged(seat, "abc", ["src/a.ts"])],
+  ];
+  // a seat with no pack is refused the code verb, the fact the answer module words (D12)
+  for (const [verb, call] of verbs) {
+    assert.throws(call, (e: unknown) => e instanceof PackVerbRefused && e.fact.refused.reason === "no-pack" && e.fact.refused.verb === verb);
+    assert.equal(JSON.stringify(board.snapshot(REPO)), unchanged, verb);
+  }
+});
+
+// D59: the wake rule; D60: a seat added mid-run
+const SEATS = [
+  { id: "architect", blockers: [] },
+  { id: "skeptic", blockers: [] },
+];
+
+test("the board's events store their name; an agreement maps by kind, with no name stored", () => {
+  const { s3 } = twoMembers();
+  const agreement = board.post(s3, "we agree", { kind: "agreement", with: ["orchestrator"] });
+  assert.equal(agreement.event, null);
+  board.end(s3);
+  const events = board.snapshot(REPO).events;
+  assert.ok(events.some((m) => m.event === "joined" && /^joined/.test(m.body)));
+  assert.ok(events.some((m) => m.event === "ended" && /^- S3 .* ended$/.test(m.body)));
+});
+
+test("a seat's wait --mentions stays waiting on another seat's agreement that names nobody", async () => {
+  const idea = board.openRun({ repo: REPO, kind: "brainstorm", group: "idea", title: "I", seats: SEATS });
+  const architect = board.join({ run: idea.id, seat: "architect", doing: "x", files: [] }).member;
+  const skeptic = board.join({ run: idea.id, seat: "skeptic", doing: "x", files: [] }).member;
+  const idle = (await another()).wait(architect, { mentionsOnly: true, timeoutMs: 1500 });
+  (await another()).post(skeptic, "D1 holds", { kind: "agreement", about: "D1" });
+  assert.deepEqual(await idle, { full: [] });
+});
+
+test("an agreement in another run does not wake a seat; urgent and mentions always do", async () => {
+  const idea = board.openRun({ repo: REPO, kind: "brainstorm", group: "idea", title: "I", seats: SEATS });
+  const skeptic = board.join({ run: idea.id, seat: "skeptic", doing: "x", files: [] }).member;
+  const architect = board.join({ run: idea.id, seat: "architect", doing: "x", files: [] }).member;
+  const idea2 = board.openRun({ repo: REPO, kind: "brainstorm", group: "idea2", title: "J", seats: SEATS });
+  const elsewhere = board.join({ run: idea2.id, seat: "architect", doing: "x", files: [] }).member;
+  board.post(elsewhere, "D9 in the other run", { kind: "agreement", about: "D9" });
+  assert.deepEqual(await board.wait(skeptic, { mentionsOnly: true, timeoutMs: 1200 }), { full: [] });
+  const u = board.post(architect, "fire", { kind: "urgent" });
+  assert.deepEqual((await board.wait(skeptic, { mentionsOnly: true, timeoutMs: 3000 })).full.map((x) => x.seq), [u.seq]);
+  const q = board.post(architect, "@skeptic a question");
+  assert.deepEqual((await board.wait(skeptic, { mentionsOnly: true, timeoutMs: 3000 })).full.map((x) => x.seq), [q.seq]);
+});
+
+test("addSeat adds after the last, ready; refuses a duplicate, an unknown blocker, a closed run; the snapshot lists it", () => {
+  const run = board.openRun({ repo: REPO, group: "review-tool", title: "R", seats: SLICES });
+  const s = board.addSeat(run.id, { id: "S7", blockers: ["S1"] });
+  assert.deepEqual([s.id, s.state, s.blockers], ["S7", "empty", ["S1"]]);
+  assert.deepEqual(board.runs()[0].seats.map((x) => x.id), ["S1", "S3", "S5", "S7"]);
+  assert.ok(board.snapshot(REPO).queues["review-tool"].some((q) => q.seat === "S7"));
+  assert.ok(board.snapshot(REPO).events.some((e) => /^\+ S7 added$/.test(e.body)));
+  assert.equal(board.join({ run: run.id, seat: "S7", doing: "x", files: [] }).member.seat, "S7");
+  assert.throws(() => board.addSeat(run.id, { id: "S7", blockers: [] }), /already in run/);
+  assert.throws(() => board.addSeat(run.id, { id: "S8", blockers: ["S99"] }), /unknown blocker S99/);
+  board.closeRun(run.id);
+  assert.throws(() => board.addSeat(run.id, { id: "S9", blockers: [] }), /is closed/);
+});

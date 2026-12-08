@@ -1,0 +1,9 @@
+{
+  "name": "swarmstorm",
+  "version": "2.4.74",
+  "description": "Swarmstorm multi-agent orchestration (Ovich/swarmstorm, MIT): parallel workers that settle shared files before merge, verifiers on the running app, boards, prototypes, workbenches. Embedded for ZCode /swarm, /smart racing and /fable delegation.",
+  "author": { "name": "Stefan Teofanovic" },
+  "keywords": ["swarm", "orchestration", "multi-agent", "worktree", "verify"],
+  "skills": "./skills",
+  "commands": "./commands"
+}

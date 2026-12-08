@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "llm-orchestra": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${ZCODE_PLUGIN_ROOT}/mcp/server.mjs"],
+      "env": {
+        "ORCHESTRA_PLANNER": "${user_config.planner_model}",
+        "ORCHESTRA_CODER": "${user_config.coder_model}",
+        "ORCHESTRA_REVIEWER": "${user_config.reviewer_model}",
+        "ORCHESTRA_QA": "${user_config.qa_model}",
+        "ORCHESTRA_DISPATCH": "${user_config.dispatch}"
+      },
+      "enabled": true,
+      "timeoutMs": 120000
+    }
+  }
+}

@@ -1,0 +1,67 @@
+// The registry (board-split#D18, D22): the one table from a run's kind and a seat's role to the member's pack and
+// verify setting, and the only place a kind or a role is looked up for it. A new pack is a folder under `src/packs/`
+// and a line in PACKS; a new kind or role is a row in MEMBER_ROWS.
+import { profileOf } from "../contract/kinds.ts";
+import { codePack } from "./code/index.ts";
+import type { Kind, MemberPackRow, Pack, PackSnapshot, PackSnapshotDeps, PackTables, PackTablesDeps } from "./types.ts";
+
+/** Every pack, by its name. */
+const PACKS: Record<string, Pack> = { [codePack.name]: codePack };
+
+/** `role: null` is the kind's default, for a seat whose role has no row of its own (D11). */
+type MemberRowSpec = { kind: Kind; role: string | null; pack: string | null; verify: boolean };
+
+const MEMBER_ROWS: MemberRowSpec[] = [
+  { kind: "plan", role: null, pack: "code", verify: false },
+  { kind: "plan", role: "verifier", pack: null, verify: true },
+  { kind: "task", role: null, pack: "code", verify: false },
+  { kind: "task", role: "verifier", pack: null, verify: true },
+  { kind: "brainstorm", role: null, pack: null, verify: false },
+];
+
+const rowOf = (spec: MemberRowSpec): MemberPackRow => ({ pack: spec.pack === null ? null : PACKS[spec.pack], verify: spec.verify });
+
+export const registry = {
+  /** The member's pack and verify setting for a seat of `role` in a run of `kind`; throws on an unknown kind. */
+  forMember(kind: string, role: string | null): MemberPackRow {
+    const known = profileOf(kind).kind;
+    const own = role === null ? undefined : MEMBER_ROWS.find((r) => r.kind === known && r.role === role);
+    return rowOf(own ?? MEMBER_ROWS.find((r) => r.kind === known && r.role === null)!);
+  },
+  /** Why a join declaring files is refused in a run of `kind`, whose seats have no pack to hold them. */
+  declaredRefused(kind: string): string {
+    return `join: a ${kind} run has no claims`;
+  },
+  /** The pack stored under `name` on a member; null for core only or a name no longer registered. */
+  packNamed(name: string | null): Pack | null {
+    return name !== null && Object.hasOwn(PACKS, name) ? PACKS[name] : null;
+  },
+  /** Every registered pack, for a call no member makes (a prune, a legacy sweep). */
+  all(): Pack[] {
+    return Object.values(PACKS);
+  },
+  /** The pack's part of one repository's snapshot (D18): the one pack with a snapshot in this plan. */
+  snapshot(deps: PackSnapshotDeps, repo: string, people: Record<string, unknown>[], orchestratorSeat: string): PackSnapshot {
+    const reader = Object.values(PACKS).find((p) => p.snapshot);
+    if (!reader?.snapshot) throw new Error("no pack has a snapshot");
+    return reader.snapshot(deps, repo, people, orchestratorSeat);
+  },
+  /** What the member holds now, every pack's (F27). */
+  heldOf(db: PackTablesDeps["db"], member: number): { path: string }[] {
+    return Object.values(PACKS).flatMap((p) => p.held?.(db, member) ?? []);
+  },
+  /** Every pack's rows of a pruned member deleted (D20). */
+  forgetMember(db: PackTablesDeps["db"], member: number): void {
+    for (const p of Object.values(PACKS)) p.forget?.(db, { member });
+  },
+  /** Every pack's rows of a pruned run deleted (D20). */
+  forgetRun(db: PackTablesDeps["db"], run: number): void {
+    for (const p of Object.values(PACKS)) p.forget?.(db, { run });
+  },
+  /** The packs' tables, opened once per board (D20): the one pack with tables in this plan. */
+  openTables(deps: PackTablesDeps): PackTables {
+    const opener = Object.values(PACKS).find((p) => p.openTables);
+    if (!opener?.openTables) throw new Error("no pack has tables");
+    return opener.openTables(deps);
+  },
+};

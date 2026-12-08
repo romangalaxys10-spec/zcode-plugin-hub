@@ -1,0 +1,61 @@
+{
+  "name": "llm-orchestra",
+  "version": "0.3.0",
+  "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan → code → review pipeline. Embeds the ICM architect method (RinDig/icm-architect, MIT) as a resumable workspace option.",
+  "description_i18n": {
+    "en": "Antigravity-style LLM orchestration: bind planner, coder and reviewer/QA to different models and run the pipeline.",
+    "zh-CN": "Antigravity 风格的 LLM 编排：分别指定规划、写码、评审/QA 使用的模型，并运行 计划→编码→评审 流水线。"
+  },
+  "author": {
+    "name": "d"
+  },
+  "keywords": [
+    "orchestration",
+    "multi-model",
+    "planner",
+    "coder",
+    "reviewer",
+    "qa",
+    "antigravity",
+    "routing"
+  ],
+  "skills": "./skills",
+  "commands": "./commands",
+  "userConfig": {
+    "planner_model": {
+      "title": "Planner model",
+      "description": "Model id from ListModels (providerId/modelId, optional $level). Empty = auto-pick on first run.",
+      "type": "string",
+      "required": false,
+      "default": ""
+    },
+    "coder_model": {
+      "title": "Coder model",
+      "description": "Model id that writes/edits code. Empty = auto-pick on first run.",
+      "type": "string",
+      "required": false,
+      "default": ""
+    },
+    "reviewer_model": {
+      "title": "Reviewer / QA model",
+      "description": "Model id that reviews diffs and QA. Empty = auto-pick on first run.",
+      "type": "string",
+      "required": false,
+      "default": ""
+    },
+    "qa_model": {
+      "title": "QA model (optional)",
+      "description": "Separate QA model. Empty = same as reviewer.",
+      "type": "string",
+      "required": false,
+      "default": ""
+    },
+    "dispatch": {
+      "title": "Dispatch mode",
+      "description": "session = spawn ZCode sessions on the configured models (no API keys). api = call OpenAI-compatible / Anthropic providers directly.",
+      "type": "string",
+      "required": false,
+      "default": "session"
+    }
+  }
+}

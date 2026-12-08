@@ -1,157 +1,39 @@
 {
-  "name": "zcode-plugin-hub",
+  "name": "dev-zai-support-anytest",
   "plugins": [
     {
-      "name": "checkpoints",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-checkpoints" },
+      "name": "anytest",
+      "source": "./anytest",
       "version": "0.1.0",
-      "description": "AntiGem-style shadow git checkpoints: snapshot, diff, restore. Project .git untouched.",
-      "displayName": "Checkpoints",
+      "description": "AnyTest E2E website testing as a native ZCode MCP plugin: set up a project from a URL, generate and run browser tests, and read failures with screenshots.",
+      "displayName": "AnyTest",
+      "displayName_i18n": { "zh-CN": "AnyTest 网站测试" },
+      "description_i18n": {
+        "en": "AnyTest E2E website testing as a native ZCode MCP plugin.",
+        "zh-CN": "AnyTest 网站端到端测试的 ZCode 原生 MCP 插件。"
+      },
       "category": "developer-tools"
     },
     {
-      "name": "jarvis-tasks",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-jarvis-tasks" },
-      "version": "0.1.0",
-      "description": "AntiGem Jarvis task grammar: delegate, track running/needs-approval/done, never wait in-turn. Wired to inbox + voice.",
-      "displayName": "Jarvis Tasks",
-      "category": "productivity"
-    },
-    {
-      "name": "agent-relay",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-agent-relay" },
-      "version": "0.1.0",
-      "description": "Detect and one-shot-ask claude/codex/opencode. Antigravity detect-only.",
-      "displayName": "Agent Relay",
+      "name": "llm-orchestra",
+      "source": "./llm-orchestra",
+      "version": "0.3.0",
+      "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan → code → review pipeline across them using the models already configured in ZCode.",
+      "displayName": "LLM Orchestra",
+      "displayName_i18n": { "zh-CN": "LLM 编排" },
+      "description_i18n": {
+        "en": "Antigravity-style multi-model pipeline: planner / coder / reviewer bindings plus plan → code → review.",
+        "zh-CN": "Antigravity 风格多模型流水线：分别绑定规划、编码、评审模型，运行 计划→编码→评审。"
+      },
       "category": "developer-tools"
     },
     {
-      "name": "miniapps",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-miniapps" },
-      "version": "0.1.0",
-      "description": "Scaffold, validate and pack AntiGem mini apps (.agapp) from the Mac. Unsigned zip.",
-      "displayName": "Mini Apps",
+      "name": "swarmstorm",
+      "source": "./swarmstorm",
+      "version": "2.4.74",
+      "description": "Swarmstorm multi-agent orchestration (Ovich/swarmstorm, MIT): parallel workers, verifiers, boards, prototypes. Embedded for ZCode /swarm, /smart racing and /fable delegation.",
+      "displayName": "Swarmstorm",
       "category": "developer-tools"
-    },
-    {
-      "name": "notes",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-notes" },
-      "version": "0.1.0",
-      "description": "AntiGem Notes & To-dos: persistent notes and checklists the agent searches and edits.",
-      "displayName": "Notes",
-      "category": "productivity"
-    },
-    {
-      "name": "attention-inbox",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-attention-inbox" },
-      "version": "0.1.0",
-      "description": "Human-in-the-loop queue of approvals and questions. Pairs with phone-bridge.",
-      "displayName": "Attention Inbox",
-      "category": "productivity"
-    },
-    {
-      "name": "repo-superagent",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-repo-superagent" },
-      "version": "0.1.0",
-      "description": "Team GitHub agent: @superagent from an allowlist, worktree brief, human ships. Default dry-run.",
-      "displayName": "Repo Superagent",
-      "category": "developer-tools"
-    },
-    {
-      "name": "cloud-env",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-cloud-env" },
-      "version": "0.1.0",
-      "description": "Per-repo tmux environment that outlives ZCode. Optional SSH host. Needs tmux.",
-      "displayName": "Cloud Env",
-      "category": "developer-tools"
-    },
-    {
-      "name": "net-inspector",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-net-inspector" },
-      "version": "0.1.0",
-      "description": "Who is the agent talking to: lsof/nettop of MCP/agent processes. Not a TLS MITM.",
-      "displayName": "Net Inspector",
-      "category": "developer-tools"
-    },
-    {
-      "name": "android-phone",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-android-phone" },
-      "version": "0.1.0",
-      "description": "ADB control of a real Android phone: tap, type, screenshot, UI tree.",
-      "displayName": "Android Phone",
-      "category": "developer-tools"
-    },
-    {
-      "name": "stitch-ui",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-stitch-ui" },
-      "version": "0.1.0",
-      "description": "Google Stitch UI design MCP preset from AntiGem. Set STITCH_API_KEY in the environment.",
-      "displayName": "Stitch UI",
-      "category": "developer-tools"
-    },
-    {
-      "name": "jarvis-voice",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-jarvis-voice" },
-      "version": "0.1.0",
-      "description": "Spoken AntiGem Jarvis updates on macOS via say. Pairs with jarvis-tasks. No wake word, no microphone.",
-      "displayName": "Jarvis Voice",
-      "category": "productivity"
-    },
-    {
-      "name": "phone-bridge",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-phone-bridge" },
-      "version": "0.1.0",
-      "description": "Task completion pings to your phone over your own Telegram bot; outbound-only.",
-      "displayName": "Phone Bridge",
-      "category": "productivity"
-    },
-    {
-      "name": "prefs-memory",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-prefs-memory" },
-      "version": "0.1.0",
-      "description": "Persistent user preferences injected into every session automatically.",
-      "displayName": "Prefs Memory",
-      "category": "productivity"
-    },
-    {
-      "name": "night-shift",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-night-shift" },
-      "version": "0.2.0",
-      "description": "Overnight batch runner: safe ops run under your policy, risky ops park with a reason.",
-      "displayName": "Night Shift",
-      "category": "productivity"
-    },
-    {
-      "name": "live-desk",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-live-desk" },
-      "version": "0.1.0",
-      "description": "Read-only local web desk: watch live sessions, conversations and today's token burn.",
-      "displayName": "Live Desk",
-      "category": "productivity"
-    },
-    {
-      "name": "swarm",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-swarm" },
-      "version": "0.1.0",
-      "description": "Parallel fan-out refactoring: one worktree and one agent per slice.",
-      "displayName": "Swarm",
-      "category": "developer-tools"
-    },
-    {
-      "name": "rea",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/zcode-rea" },
-      "version": "0.1.0",
-      "description": "Reverse engineer anything with agents: REA's MCP in ZCode.",
-      "displayName": "REA",
-      "category": "developer-tools"
-    },
-    {
-      "name": "memecoin-kill-relay",
-      "source": { "kind": "github", "repo": "romangalaxys10-spec/memecoin-kill-relay" },
-      "version": "0.1.0",
-      "description": "Kill-first memecoin screening relay, five stages, one veto kills. Not financial advice.",
-      "displayName": "Memecoin Kill Relay",
-      "category": "finance"
     }
   ]
 }

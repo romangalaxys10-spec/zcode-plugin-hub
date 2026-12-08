@@ -1,0 +1,164 @@
+// The board's lifecycle (D19, D20, D32, D45, D46; plan D13, D15, D23): a closed run is read-only,
+// pruned past the retention, with the old rows stored before runs (run null), agreements kept; a
+// run whose members went silent is flagged once; a silent orchestrator is quiet once, then back.
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { openBoard, type Board } from "../src/board/board.ts";
+
+const REPO = "/repos/one/.git";
+const SEATS = [
+  { id: "S1", title: "one", blockers: [] },
+  { id: "S2", title: "two", blockers: [] },
+];
+const DAY = 24 * 60 * 60 * 1000;
+
+let dir: string;
+let file: string;
+let board: Board;
+// the same store, opened raw: what the interface cannot do, dating rows in the past
+let raw: import("node:sqlite").DatabaseSync;
+
+beforeEach(async () => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "swarm-lifecycle-"));
+  file = path.join(dir, "swarm.sqlite");
+  board = await openBoard(file);
+  const { DatabaseSync } = await import("node:sqlite");
+  raw = new DatabaseSync(file);
+});
+
+afterEach(() => {
+  raw.close();
+  board.close();
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+});
+
+const ago = (ms: number, from = Date.now()): string => new Date(from - ms).toISOString();
+/** A stored message as the store keeps it: its body, its run (an old row's: its author's), its author, mentions, endorses. */
+const stored = (seq: number) =>
+  raw
+    .prepare("SELECT m.body, COALESCE(m.run, p.run) AS run, m.endorses, m.mentions, r.plan || '/' || p.seat AS sender FROM messages m JOIN participants p ON p.id = m.author JOIN runs r ON r.id = p.run WHERE m.seq = ?")
+    .get(seq) as { body: string; run: number; endorses: number | null; mentions: string; sender: string } | undefined;
+const count = (sql: string, ...params: (string | number)[]): number => Number((raw.prepare(sql).get(...params) as { n: number }).n);
+
+const runWithMembers = (group: string) => {
+  const run = board.openRun({ repo: REPO, group, title: group, seats: SEATS });
+  const s1 = board.join({ run: run.id, seat: "S1", doing: "one", files: [] }).member;
+  const s2 = board.join({ run: run.id, seat: "S2", doing: "two", files: [] }).member;
+  return { run, s1, s2 };
+};
+
+/** Closes the run and dates its close, and every message stored with it, `ms` ago. */
+const closedAgo = (run: number, ms: number): void => {
+  board.closeRun(run);
+  raw.prepare("UPDATE runs SET closed_at = ? WHERE id = ?").run(ago(ms), run);
+  raw.prepare("UPDATE messages SET at = ? WHERE run = ?").run(ago(ms + DAY), run);
+};
+
+
+test("a closed run refuses a post; its messages stay readable", () => {
+  const { run, s1, s2 } = runWithMembers("alpha");
+  const m = board.post(s1, "before the close");
+  board.closeRun(run.id);
+  // the members are ended first: that refusal comes before the archive's
+  assert.throws(() => board.post(s1, "late"), /has ended/);
+  // a member woken behind the board's back still finds the run archived
+  raw.prepare("UPDATE participants SET ended_at = NULL WHERE id IN (?, ?)").run(s1.id, s2.id);
+  assert.throws(() => board.post(s1, "late"), new RegExp(`run ${run.id} is closed`));
+  assert.throws(() => board.post(s1, "late", { kind: "agreement", with: ["orchestrator"] }), new RegExp(`run ${run.id} is closed`));
+  assert.equal(stored(m.seq)!.body, "before the close");
+  assert.ok(board.snapshot(REPO).events.some((e) => e.seq === m.seq));
+});
+
+test("prune removes a run closed past the retention with its seats, messages and deliveries; keeps a recent one and an open one", () => {
+  const old = runWithMembers("old");
+  const said = board.post(old.s1, "@S2 in the old run");
+  board.deliverMentions(old.s2);
+  closedAgo(old.run.id, 31 * DAY);
+  const recent = runWithMembers("recent");
+  closedAgo(recent.run.id, 29 * DAY);
+  const open = runWithMembers("open");
+  raw.prepare("UPDATE runs SET opened_at = ? WHERE id = ?").run(ago(90 * DAY), open.run.id);
+  raw.prepare("UPDATE messages SET at = ? WHERE run = ?").run(ago(90 * DAY), open.run.id);
+
+  const removed = board.prune();
+  assert.equal(removed.runs, 1);
+  // the row stays, stamped, so its id is never handed out again (D61)
+  assert.equal(count("SELECT COUNT(*) AS n FROM runs WHERE id = ? AND pruned_at IS NOT NULL", old.run.id), 1);
+  assert.equal(count("SELECT COUNT(*) AS n FROM seats WHERE run = ?", old.run.id), 0);
+  assert.equal(count("SELECT COUNT(*) AS n FROM participants WHERE run = ?", old.run.id), 0);
+  assert.equal(count("SELECT COUNT(*) AS n FROM messages WHERE run = ?", old.run.id), 0);
+  assert.equal(count("SELECT COUNT(*) AS n FROM deliveries WHERE seq = ?", said.seq), 0);
+  assert.equal(count("SELECT COUNT(*) AS n FROM runs WHERE id = ?", recent.run.id), 1);
+  assert.ok(count("SELECT COUNT(*) AS n FROM messages WHERE run = ?", recent.run.id) > 0);
+  assert.deepEqual(board.runs().map((r) => r.id), [open.run.id]);
+  assert.ok(count("SELECT COUNT(*) AS n FROM messages WHERE run = ?", open.run.id) > 0);
+});
+
+test("a pruned run's id is never given to a new run, and the page lists it nowhere (D61)", () => {
+  const a = runWithMembers("a");
+  closedAgo(a.run.id, 31 * DAY);
+  assert.equal(board.prune().runs, 1);
+  const b = runWithMembers("b");
+  assert.ok(b.run.id > a.run.id, `${b.run.id} > ${a.run.id}`);
+  assert.deepEqual(board.snapshot(REPO).runs.map((r) => r.run), [b.run.id]);
+  assert.ok(!board.repos().some((r) => r.runs.some((x) => x.run === a.run.id)));
+  assert.ok(!board.runs().some((r) => r.id === a.run.id));
+});
+
+test("open posts the opened event with the run, naming kind, group and title (D69)", () => {
+  const run = board.openRun({ repo: REPO, kind: "brainstorm", group: "beta", title: "Beta topic", seats: SEATS });
+  const opened = board.snapshot(REPO).events.filter((e) => e.kind === "event" && e.body.startsWith(`run ${run.id} opened`));
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].run, run.id);
+  assert.equal(opened[0].body, `run ${run.id} opened: brainstorm beta, Beta topic`);
+});
+
+test("close posts the closed event with the run it closes (D67)", () => {
+  const { run } = runWithMembers("alpha");
+  board.closeRun(run.id);
+  const closed = board.snapshot(REPO).events.filter((e) => e.kind === "event" && e.body === `run ${run.id} closed`);
+  assert.equal(closed.length, 1);
+  assert.equal(closed[0].run, run.id);
+});
+
+test("a second prune removes nothing", () => {
+  const old = runWithMembers("old");
+  board.post(old.s1, "an agreement of the run", { kind: "agreement", with: ["orchestrator"] });
+  closedAgo(old.run.id, 31 * DAY);
+  const first = board.prune();
+  assert.ok(first.runs === 1 && first.messages > 0);
+  assert.deepEqual(board.prune(), { messages: 0, runs: 0 });
+});
+
+test("prune keeps 30 days: a run within them stays, and `now` moves it", () => {
+  const later = runWithMembers("later");
+  board.closeRun(later.run.id);
+  assert.equal(board.prune(new Date(Date.now() + 29 * DAY)).runs, 0);
+  assert.equal(board.prune(new Date(Date.now() + 31 * DAY)).runs, 1);
+});
+
+test("repos() lists every closed run within the retention, beyond ten, and none pruned", () => {
+  const gone = runWithMembers("gone");
+  closedAgo(gone.run.id, 40 * DAY);
+  const kept: number[] = [];
+  for (let i = 0; i < 12; i++) {
+    const { run } = runWithMembers(`closed-${i}`);
+    closedAgo(run.id, 20 * DAY);
+    kept.push(run.id);
+  }
+  board.prune();
+  const listed = board.repos().flatMap((r) => r.runs.map((x) => x.run));
+  assert.deepEqual(listed, kept);
+});
+
+test("S24: a seat joined again reads fresh in the roster, never stale from its last member's calls", () => {
+  const { run, s1 } = runWithMembers("rejoin");
+  board.end(s1);
+  raw.prepare("UPDATE participants SET joined_at = ?, last_call = ? WHERE id = ?").run(ago(DAY), ago(DAY), s1.id);
+  board.join({ run: run.id, seat: "S1", doing: "back", files: [] });
+  const row = board.roster(REPO).find((r) => r.name === "rejoin/S1")!;
+  assert.equal(row.badge, null);
+});
