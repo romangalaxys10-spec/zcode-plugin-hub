@@ -10,11 +10,11 @@
 
 ```mermaid
 flowchart LR
-    T[/orchestra your task/] --> P["Planner<br/>GLM-5.4 $max"]
-    P -->|plan.md| C["Coder<br/>FlashX-legal / Sonnet"]
-    C -->|git diff| R["Reviewer<br/>GPT-5.6 terra"]
-    R -- "VERDICT: FAIL" -->|fix loop| C
-    R -- "VERDICT: PASS" --> Done([shipped])
+    T([orchestra task]) --> P[Planner GLM-5.4 max]
+    P -->|plan| C[Coder FlashX]
+    C -->|diff| R[Reviewer GPT-5.6]
+    R -->|FAIL| C
+    R -->|PASS| Done([shipped])
 ```
 
 A different family reviews the code so the coder cannot grade its own homework.
