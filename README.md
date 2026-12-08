@@ -3,20 +3,50 @@
 <p align="center">
   <a href="https://z.ai/subscribe?ic=R0K78RJKNW"><img alt="z.ai coding plans - 10% OFF coupon" src="https://img.shields.io/badge/z.ai%20coding%20plans-10%25%20OFF%20coupon-blueviolet" /></a>
   <a href="https://zcode.z.ai/invite/ALWM9JUA"><img alt="Try ZCode free" src="https://img.shields.io/badge/Try%20ZCode-free%20invite-0969da" /></a>
+  <img alt="plugins" src="https://img.shields.io/badge/plugins-29-blue" />
+  <img alt="multi-model" src="https://img.shields.io/badge/multi--model-planner%20%2F%20coder%20%2F%20reviewer-8b5cf6" />
 </p>
 
-Index of every public ZCode plugin we publish. Each entry is its own repo,
-self-installable: clone it, add it as a plugin marketplace in ZCode
-(**Plugin Marketplace -> Add -> Add Plugin Marketplace**, paste the folder path),
-and install from there.
+> **One chat plans. Another writes code. A third tears the diff apart.**
+> Then a swarm of workers settles shared files before you ever see a merge conflict.
 
-Every repo in this index is also mirrored on GitLab at
-[gitlab.com/ryzen.advanced](https://gitlab.com/ryzen.advanced) under the same name
-(`zcode-plugin-hub`, `zcode-checkpoints`, and the rest).
+**LLM Orchestra** routes the models you already pay for into roles.
+**Swarmstorm** turns them into a crew.
+**ICM** leaves a folder you can reopen tomorrow and know exactly where the run stopped.
 
-Built for and tested with [ZCode](https://zcode.z.ai), the desktop AI coding agent.
-New here? [Try ZCode free](https://zcode.z.ai/invite/ALWM9JUA) or grab a
-[coding plan with 10% off](https://z.ai/subscribe?ic=R0K78RJKNW).
+No extra API keys. No new subscription. The models are the ones already in ZCode.
+
+```mermaid
+flowchart LR
+    U[You: /orchestra or /swarm] --> F{Generative form}
+    F --> P[Planner<br/>GLM-5.4]
+    P --> C[Coder<br/>Sonnet / FlashX]
+    C --> R[Reviewer<br/>GPT-5.6]
+    R -- VERDICT: FAIL --> C
+    R -- VERDICT: PASS --> D[One branch, reviewed]
+```
+
+```mermaid
+flowchart TB
+    subgraph Swarmstorm
+      O[Orchestrator] --> W1[Worker 1]
+      O --> W2[Worker 2]
+      O --> W3[Worker 3]
+      W1 -- claims file X --> L[Peer-to-peer lock]
+      W2 -- claims file X --> L
+      L --> M[One merge at a time]
+      M --> V[Verifier walks the running app]
+      V -- blockers --> O
+    end
+```
+
+## Headliners
+
+| | |
+|---|---|
+| :gun: **LLM Orchestra** | Bind planner / coder / reviewer. `/orchestra`, `/icm`, `/form`, `/qa`. Live in `plugins/llm-orchestra`. |
+| :cyclone: **Swarmstorm** | Parallel workers, verifiers on the running app, peer-to-peer file locks. Live in `plugins/swarmstorm`. |
+| :file_folder: **ICM Architect** | Folder structure as agent architecture. Resumable pipelines that a cold agent can walk. Vendored into both headliners. |
 
 ## AntiGem workspace (new Dec 2026)
 
