@@ -1,36 +1,64 @@
 # LLM Orchestra
 
-Antigravity-style role routing for ZCode: one model **plans**, one **writes code**, one **reviews / QA**. Default dispatch uses models already configured in ZCode (`CreateSession`). No API keys for that mode.
+<p align="center">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-8b5cf6" />
+  <img alt="roles" src="https://img.shields.io/badge/roles-planner%20%2F%20coder%20%2F%20reviewer-blue" />
+  <img alt="no api key" src="https://img.shields.io/badge/session%20dispatch-no%20API%20keys-green" />
+</p>
 
-Version 0.3.0. ICM method (RinDig/icm-architect, MIT) and Swarmstorm compose via `route-icm-swarm`.
+**You do not need three subscriptions.** You already have the models. Orchestra assigns them jobs.
+
+```mermaid
+flowchart LR
+    T[/orchestra your task/] --> P["Planner<br/>GLM-5.4 $max"]
+    P -->|plan.md| C["Coder<br/>FlashX-legal / Sonnet"]
+    C -->|git diff| R["Reviewer<br/>GPT-5.6 terra"]
+    R -- "VERDICT: FAIL" -->|fix loop| C
+    R -- "VERDICT: PASS" --> Done([shipped])
+```
+
+A different family reviews the code so the coder cannot grade its own homework.
+
+## ICM: the run lives on disk
+
+```text
+.icm/
+├── AGENTS.md
+├── stages/
+│   ├── 01_plan/output/plan.md
+│   ├── 02_code/output/changes.patch
+│   └── 03_review/output/check.md   # pass | fail: why
+```
+
+Cold agent tomorrow? Open `AGENTS.md`, see the verdict, continue.
+
+## Swarmstorm compose
+
+Planning a big cut? ICM holds the state. Swarmstorm holds the workers. Reviewer still gets the last word.
 
 ## Commands
 
-- `/orchestra <task>` — plan → code → review
-- `/icm <task>` — same pipeline as a resumable ICM workspace
-- `/form` — generative UI: goal + planner/coder/reviewer
-- `/qa <target>` — QA with the reviewer as lead
-- `/orchestra-config` — show or set bindings
-- `/orchestra-models` — ListModels + suggested split
-
-## Tools
-
-`orchestra_config` `orchestra_suggest` `orchestra_pipeline` `orchestra_ask` `orchestra_log` `orchestra_providers` `orchestra_icm_init` `orchestra_icm_status` `orchestra_form`
+| | |
+|---|---|
+| `/orchestra <task>` | full pipeline |
+| `/icm <task>` | resumable workspace |
+| `/form` | pick models in a form |
+| `/qa <target>` | reviewer as lead |
+| `/orchestra-config` | change bindings |
+| `/orchestra-models` | ListModels + suggested split |
 
 ## First run
 
-The skill detects unconfigured roles, calls ListModels, suggests a split (reviewer prefers a different family than coder), and saves it to `~/.llm-orchestra/config.json`.
+Unconfigured roles → ListModels → suggested split → saved to `~/.llm-orchestra/config.json`.
+Reviewer prefers a different family than coder.
 
 ## Dispatch
 
-**session** (default): conductor spawns a ZCode session per phase. Coder needs the repo open as a project.
-
-**api**: optional OpenAI-compatible / Anthropic providers in `~/.llm-orchestra/config.json`. Good for one-shot plan/review. Coder still needs a session to edit files.
+**session** (default): `CreateSession` on the bound model. Coder needs the repo open.
+**api**: optional OpenAI-compatible / Anthropic providers. One-shot plan/review without a session.
 
 ## Smart routing
 
-First match: pipeline+parallel → ICM stages + Swarmstorm workers; resumable → ICM; independent parts → Swarmstorm; multi-model → orchestra; creative → brainstorm; trivial / `/fast` → in-chat.
+First match wins: pipeline+parallel → ICM + Swarmstorm · resumable → ICM · independent parts → Swarmstorm · multi-model → orchestra · trivial / `/fast` → in-chat.
 
-## License
-
-MIT for this packaging. ICM and Swarmstorm keep their upstream licenses.
+Unofficial. Local use. Model replies come only from real tool calls.
