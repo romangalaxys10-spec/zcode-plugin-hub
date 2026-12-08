@@ -82,6 +82,15 @@ Independent Python/Swift-free implementations; Android/Termux parts stay on the 
 | [smart](https://github.com/romangalaxys10-spec/zcode-smart) | Smart Mode v2: GVS5H ledger orchestration with 10 research-backed enhancements as a drop-in /smart command; pairs with the LLM Orchestra doc for multi-model dispatch |
 | [fast](https://github.com/romangalaxys10-spec/zcode-fast) | Fast mode speed protocol: one bash call, one line back, shortcut scripts with fable corpus recording, smart escalation clause |
 | [fable](https://github.com/romangalaxys10-spec/zcode-fable) | Self-improving experience layer: fable-family session retrieval, Laya triage + Headroom compression, /smart routing, ViMax/AI4Animation/Remotion video engines (vendored components attributed) |
+
+
+## Multi-model + swarm (Dec 2026)
+
+| Plugin | What it does |
+|--------|--------------|
+| [llm-orchestra](https://github.com/romangalaxys10-spec/zcode-plugin-hub/tree/main/plugins/llm-orchestra) | Antigravity-style role routing: one model plans, one writes code, one reviews/QA. Generative UI form (`/form`, `/qa`). ICM Pipeline (`/icm`). Session dispatch on models already in ZCode; optional API providers. v0.3.0 |
+| [swarmstorm](https://github.com/romangalaxys10-spec/zcode-plugin-hub/tree/main/plugins/swarmstorm) | Swarmstorm (Ovich, MIT) vendored for ZCode: parallel workers, verifiers on the running app, boards, prototypes. Skills flattened. ICM + orchestra router embedded. v2.4.74 |
+| [swarm](https://github.com/romangalaxys10-spec/zcode-swarm) | `/swarm` launcher: Swarmstorm primary; local worktree partition as fallback when the board CLI is missing |
 | [plugin-update-watch](https://github.com/romangalaxys10-spec/zcode-plugin-update-watch) | Safe plugin updater: upstream diffs before applying, validation after, rollback refs on failure |
 
 ## Research
