@@ -80,6 +80,8 @@ Independent Python/Swift-free implementations; Android/Termux parts stay on the 
 | [git-story](https://github.com/romangalaxys10-spec/zcode-git-story) | Conventional commits with real intent, PR descriptions, weekly "what I built" digest |
 | [prompt-lab](https://github.com/romangalaxys10-spec/zcode-prompt-lab) | A/B harness for prompts and skills: fixtures, fresh subagents per variant, rubric-scored verdict |
 | [smart](https://github.com/romangalaxys10-spec/zcode-smart) | Smart Mode v2: GVS5H ledger orchestration with 10 research-backed enhancements as a drop-in /smart command; pairs with the LLM Orchestra doc for multi-model dispatch |
+| [fast](https://github.com/romangalaxys10-spec/zcode-fast) | Fast mode speed protocol: one bash call, one line back, shortcut scripts with fable corpus recording, smart escalation clause |
+| [fable](https://github.com/romangalaxys10-spec/zcode-fable) | Self-improving experience layer: fable-family session retrieval, Laya triage + Headroom compression, /smart routing, ViMax/AI4Animation/Remotion video engines (vendored components attributed) |
 | [plugin-update-watch](https://github.com/romangalaxys10-spec/zcode-plugin-update-watch) | Safe plugin updater: upstream diffs before applying, validation after, rollback refs on failure |
 
 ## Research
