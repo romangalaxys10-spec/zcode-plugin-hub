@@ -1,0 +1,13 @@
+{
+  "name": "stitch-ui-marketplace",
+  "plugins": [
+    {
+      "name": "stitch-ui",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Google Stitch UI design MCP preset from AntiGem. Set STITCH_API_KEY in the environment. Key is not stored in this plugin.",
+      "displayName": "Stitch UI",
+      "category": "developer-tools"
+    }
+  ]
+}

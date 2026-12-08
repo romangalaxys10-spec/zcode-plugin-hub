@@ -13,6 +13,9 @@ PLUGIN = pathlib.Path.home() / ".zcode" / "workspace" / "default" / "plugins" / 
 
 
 def main() -> int:
+    if not CONFIG.exists():
+        print(f"missing {CONFIG}")
+        return 1
     if not (PLUGIN / ".zcode-plugin" / "plugin.json").exists():
         print(f"missing plugin at {PLUGIN}")
         return 1

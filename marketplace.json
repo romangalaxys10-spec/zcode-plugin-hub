@@ -1,29 +1,14 @@
 {
-  "name": "dev-zai-support-anytest",
+  "name": "dev-default-b3eaece1",
   "plugins": [
-    {
-      "name": "anytest",
-      "source": "./anytest",
-      "version": "0.1.0",
-      "description": "AnyTest E2E website testing as a native ZCode MCP plugin: set up a project from a URL, generate and run browser tests, and read failures with screenshots.",
-      "displayName": "AnyTest",
-      "displayName_i18n": { "zh-CN": "AnyTest 网站测试" },
-      "description_i18n": {
-        "en": "AnyTest E2E website testing as a native ZCode MCP plugin.",
-        "zh-CN": "AnyTest 网站端到端测试的 ZCode 原生 MCP 插件。"
-      },
-      "category": "developer-tools"
-    },
     {
       "name": "llm-orchestra",
       "source": "./llm-orchestra",
       "version": "0.3.0",
-      "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan → code → review pipeline across them using the models already configured in ZCode.",
+      "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan \u2192 code \u2192 review pipeline across them using the models already configured in ZCode.",
       "displayName": "LLM Orchestra",
-      "displayName_i18n": { "zh-CN": "LLM 编排" },
-      "description_i18n": {
-        "en": "Antigravity-style multi-model pipeline: planner / coder / reviewer bindings plus plan → code → review.",
-        "zh-CN": "Antigravity 风格多模型流水线：分别绑定规划、编码、评审模型，运行 计划→编码→评审。"
+      "displayName_i18n": {
+        "zh-CN": "LLM \u7f16\u6392"
       },
       "category": "developer-tools"
     },
@@ -33,6 +18,243 @@
       "version": "2.4.74",
       "description": "Swarmstorm multi-agent orchestration (Ovich/swarmstorm, MIT): parallel workers, verifiers, boards, prototypes. Embedded for ZCode /swarm, /smart racing and /fable delegation.",
       "displayName": "Swarmstorm",
+      "category": "developer-tools"
+    },
+    {
+      "name": "verse",
+      "source": "./verse",
+      "version": "0.1.0",
+      "description": "VERSE (Verified Self-Evolving Optimizer, arXiv:2610.02616): evidence-based root-cause diagnosis and gated harness editing. Claims live in an append-only ledger with statuses derived mechanically from experiment records; harness edits land only through before/after gates. ALWAYS-ON for failure diagnosis and harness evolution.",
+      "displayName": "VERSE",
+      "category": "developer-tools"
+    },
+    {
+      "name": "web-ai-chats",
+      "source": "./web-ai-chats",
+      "version": "0.1.5",
+      "description": "Ask Qwen (chat.qwen.ai), DeepSeek (chat.deepseek.com) and Yandex Alice (alice.yandex.ru) from ZCode through the user's own logged-in browser sessions. Human-paced typing, no agent identity in outgoing prompts, Qwen4-Max-Preview first with automatic model fallback. Unofficial; personal web-session use only.",
+      "displayName": "Web AI Chats",
+      "displayName_i18n": {
+        "zh-CN": "\u7f51\u9875 AI \u804a\u5929\u6865"
+      },
+      "description_i18n": {
+        "zh-CN": "\u8ba9 ZCode \u4ee5\u7528\u6237\u81ea\u5df1\u7684\u6d4f\u89c8\u5668\u4f1a\u8bdd\u8be2\u95ee Qwen\u3001DeepSeek \u548c Yandex Alice\uff1a\u7c7b\u4eba\u8282\u594f\u3001\u4e0d\u66b4\u9732 agent \u8eab\u4efd\u3001Qwen4 \u4f18\u5148\u81ea\u52a8\u964d\u7ea7\u3002"
+      },
+      "category": "developer-tools"
+    },
+    {
+      "name": "checkpoints",
+      "source": "./checkpoints",
+      "version": "0.1.0",
+      "description": "AntiGem-style project checkpoints for ZCode: a hidden shadow git repository per project snapshots the working tree before agent edits, then lists, diffs and restores those snapshots without touching the project's own .git.",
+      "displayName": "Checkpoints",
+      "category": "developer-tools"
+    },
+    {
+      "name": "jarvis-tasks",
+      "source": "./jarvis-tasks",
+      "version": "0.1.0",
+      "description": "AntiGem Jarvis task grammar for ZCode: hand a big job to a subagent, track it in a JSONL ledger with states (starting, running, needs-approval, stalled, done, failed), and never wait inside the current turn.",
+      "displayName": "Jarvis Tasks",
+      "category": "productivity"
+    },
+    {
+      "name": "agent-relay",
+      "source": "./agent-relay",
+      "version": "0.1.0",
+      "description": "Detect and one-shot-ask the AntiGem coding agent CLIs already on this Mac (claude, codex, opencode). Antigravity is detect-only (hub gRPC out of scope).",
+      "displayName": "Agent Relay",
+      "category": "developer-tools"
+    },
+    {
+      "name": "miniapps",
+      "source": "./miniapps",
+      "version": "0.1.0",
+      "description": "Scaffold, validate and package AntiGem mini apps (manifest.json + offline HTML/JS) from the Mac. Unsigned .agapp pack; signing is agapp.mjs from the AntiGem repo.",
+      "displayName": "Mini Apps",
+      "category": "developer-tools"
+    },
+    {
+      "name": "repo-superagent",
+      "source": "./repo-superagent",
+      "version": "0.1.0",
+      "description": "Team-oriented GitHub superagent: watch repos for @superagent requests from allowlisted authors, worktree briefs, human ships. Default dry-run. dsh-superagent philosophy.",
+      "displayName": "Repo Superagent",
+      "category": "developer-tools"
+    },
+    {
+      "name": "notes",
+      "source": "./notes",
+      "version": "0.1.0",
+      "description": "AntiGem Notes & To-dos for ZCode: persistent notes and checklists the agent can search, create, edit and tick.",
+      "displayName": "Notes",
+      "category": "productivity"
+    },
+    {
+      "name": "attention-inbox",
+      "source": "./attention-inbox",
+      "version": "0.1.0",
+      "description": "Human-in-the-loop queue of approvals and questions. Show only what needs a person.",
+      "displayName": "Attention Inbox",
+      "category": "productivity"
+    },
+    {
+      "name": "cloud-env",
+      "source": "./cloud-env",
+      "version": "0.1.0",
+      "description": "Per-repo tmux environments that outlive ZCode. Optional SSH host. Close the laptop and the build continues. Needs tmux.",
+      "displayName": "Cloud Env",
+      "category": "developer-tools"
+    },
+    {
+      "name": "net-inspector",
+      "source": "./net-inspector",
+      "version": "0.1.0",
+      "description": "Live view of agent/MCP process sockets (lsof/nettop). AntiGem netcap idea; not a TLS MITM.",
+      "displayName": "Net Inspector",
+      "category": "developer-tools"
+    },
+    {
+      "name": "android-phone",
+      "source": "./android-phone",
+      "version": "0.1.0",
+      "description": "ADB control of a real Android phone: tap, type, screenshot, UI tree. AntiGem Android MCP idea. AntiGem not required on the phone.",
+      "displayName": "Android Phone",
+      "category": "developer-tools"
+    },
+    {
+      "name": "stitch-ui",
+      "source": "./stitch-ui",
+      "version": "0.1.0",
+      "description": "Google Stitch UI design MCP preset from AntiGem. Set STITCH_API_KEY in the environment.",
+      "displayName": "Stitch UI",
+      "category": "developer-tools"
+    },
+    {
+      "name": "jarvis-voice",
+      "source": "./jarvis-voice",
+      "version": "0.1.0",
+      "description": "Spoken AntiGem Jarvis updates on macOS via say. Pairs with jarvis-tasks. No wake word, no microphone.",
+      "displayName": "Jarvis Voice",
+      "category": "productivity"
+    },
+    {
+      "name": "chat-zai-bridge",
+      "source": "./chat-zai-bridge",
+      "version": "0.4.1",
+      "description": "Bridge ZCode to the free GLM models on chat.z.ai: MCP tools for model listing, status and chat completions via chat.z.ai's own web API, with a Safari in-page fallback that hands the site's Aliyun slide captcha to the human when the server demands it. Unofficial; not affiliated with Z.ai.",
+      "displayName": "Chat Z.ai Bridge",
+      "displayName_i18n": {
+        "zh-CN": "Chat Z.ai \u6865\u63a5"
+      },
+      "description_i18n": {
+        "zh-CN": "\u8ba9 ZCode \u901a\u8fc7 chat.z.ai \u7684\u514d\u8d39 GLM \u6a21\u578b\u5bf9\u8bdd\uff1aMCP \u5de5\u5177\uff08\u72b6\u6001\u3001\u6a21\u578b\u5217\u8868\u3001\u63d0\u95ee\uff09\uff0c\u9700\u8981\u6ed1\u5757\u9a8c\u8bc1\u65f6\u5728 Safari \u5185\u7531\u4eba\u5de5\u5b8c\u6210\u3002\u975e\u5b98\u65b9\u3002"
+      },
+      "category": "developer-tools"
+    },
+    {
+      "name": "discord-research",
+      "source": "./discord-research",
+      "version": "0.5.6",
+      "description": "Research Discord servers with your own logged-in Firefox session (headless): enumerate categories/forums/threads, collect full message histories and attachments, cluster complaints into issue families, produce XLSX/HTML/PDF priority reports, answer users from wiki/docs knowledge, and send first-response replies after explicit human approval. Read-mostly by design; every send is gated behind human approval.",
+      "displayName": "Discord Research",
+      "category": "developer-tools"
+    },
+    {
+      "name": "memecoin-kill-relay",
+      "source": "./memecoin-kill-relay",
+      "version": "0.1.0",
+      "description": "Kill-first memecoin screening relay from 0xNevsky's 13-line prompt: five stages (SCOUT, FILTER, ANALYST, EXECUTOR, RISK) pass each candidate down the chain and any single veto kills the coin. Analysis and vetting only; no trade is executed without explicit human approval.",
+      "displayName": "Memecoin Kill Relay",
+      "displayName_i18n": {
+        "zh-CN": "\u8ff7\u56e0\u5e01\u4e00\u7968\u5426\u51b3\u6d41\u6c34\u7ebf"
+      },
+      "description_i18n": {
+        "zh-CN": "\u6765\u81ea 0xNevsky 13 \u884c\u63d0\u793a\u8bcd\u7684\u300c\u5148\u6740\u540e\u4e70\u300d\u8ff7\u56e0\u5e01\u7b5b\u67e5\u6d41\u6c34\u7ebf\uff1aSCOUT\u3001FILTER\u3001ANALYST\u3001EXECUTOR\u3001RISK \u4e94\u6bb5\u63a5\u529b\uff0c\u4efb\u4e00\u73af\u8282\u5426\u51b3\u5373\u5224\u6b7b\u3002\u4ec5\u505a\u5206\u6790\u4e0e\u5ba1\u67e5\uff0c\u672a\u7ecf\u4eba\u5de5\u660e\u786e\u6279\u51c6\u4e0d\u6267\u884c\u4ea4\u6613\u3002"
+      },
+      "category": "finance"
+    },
+    {
+      "name": "zmcp-remote",
+      "source": "./zmcp-remote",
+      "version": "0.1.0",
+      "description": "Remote MCP gateway at z-mcp.space-z.ai over one streamable-HTTP endpoint: web search, sandboxed Python/shell, server-side fetch with injection scanning, dedicated headless browser sessions, vision/OCR/UI analysis, durable memory, artifact storage, cron schedules, orchestration runs and remote compute nodes (~120 tools). Live API key is baked into the local manifest; rotate before sharing.",
+      "displayName": "Z MCP Remote",
+      "displayName_i18n": {
+        "zh-CN": "Z MCP \u8fdc\u7a0b\u7f51\u5173"
+      },
+      "category": "developer-tools"
+    },
+    {
+      "name": "swarm",
+      "source": "./swarm",
+      "version": "0.2.0",
+      "description": "Use when the user asks to swarm or parallelize work, or types /swarm. Primary engine is Swarmstorm (Ovich/swarmstorm): this session orchestrates, N workers take tasks, verifiers test the running result, shared files settle before merge. Fallback is the local worktree partition (non-overlapping slices, one agent per worktree, verified merge).",
+      "displayName": "Swarm",
+      "category": "developer-tools"
+    },
+    {
+      "name": "ship-audit",
+      "source": "./ship-audit",
+      "version": "0.1.1",
+      "description": "Pre-launch checklist gate: is it safe to show a real user. Runs staged static audits (secrets in tracked files, .env completeness against code references, dependency audit hooks, auth and session basics, rate limiting on public endpoints, debug flags, stack-trace leakage on error pages, HTTPS and security headers, migration reversibility) and BLOCKS launch on hard failures, WARNs on soft ones. The agent keeps dynamic checks honest: it verifies what it can and lists the rest as needs manual verification instead of claiming PASS.",
+      "displayName": "Ship Audit",
+      "category": "developer-tools"
+    },
+    {
+      "name": "root-cause",
+      "source": "./root-cause",
+      "version": "0.1.0",
+      "description": "Debug-loop breaker for agents: evidence-based bug diagnosis instead of blind fix attempts. Restates the symptom in one falsifiable sentence, forces a minimal runnable repro before any code change, bisects the introducing change with git, states the root cause as a [HYPOTHESIS] claim, runs the confirm or refute experiment, and only then fixes. Hard rule: max 3 fix attempts per bug, then stop and report. Every experiment is logged to debug-report.md. Ships a stdlib git-bisect runner (bisect_helper.py) that reports the first bad commit in machine-readable form.",
+      "displayName": "Root Cause",
+      "category": "developer-tools"
+    },
+    {
+      "name": "plan-forecaster",
+      "source": "./plan-forecaster",
+      "version": "0.1.0",
+      "description": "Reset-aware quota forecasting for coding plans: parses ZCode rollout logs, projects burn against the plan reset date, and answers the practical question of whether a task of N estimated tokens fits before reset. Includes a --check mode the agent runs before big tasks so a refactor that will not fit gets split instead of half-finished.",
+      "displayName": "Plan Forecaster",
+      "category": "developer-tools"
+    },
+    {
+      "name": "task-to-skill",
+      "source": "./task-to-skill",
+      "version": "0.1.0",
+      "description": "Turns a finished nontrivial task into a reusable ZCode skill: after the work is done, it proposes to capture the goal, the exact working procedure, the dead ends, and the varying parameters into a SKILL.md under ~/.zcode/skills, only writing steps that actually ran in this session. Ships a stdlib scaffold_skill.py helper that generates the SKILL.md skeleton with proper frontmatter, refuses to overwrite, and prints the file path.",
+      "displayName": "Task To Skill",
+      "category": "developer-tools"
+    },
+    {
+      "name": "session-fork",
+      "source": "./session-fork",
+      "version": "0.1.0",
+      "description": "Exposes ZCode's hidden session fork: copies an existing session and its message chain up to any chosen turn into a brand-new session (parent_id set, ids remapped), so you can branch a conversation without overwriting the original. Automatic timestamped backup of the session store before every write, dry-run mode, foreign-key verification after. Implements what zai-org/feedback#1313 asks for, on the desktop/CLI side where the primitives already exist.",
+      "displayName": "Session Fork",
+      "category": "developer-tools"
+    },
+    {
+      "name": "launchpad",
+      "source": "./launchpad",
+      "version": "0.1.0",
+      "description": "Turns recent commits, diffs, and PRs into launch-ready content in the user's own voice: changelog entry, blog post, X thread, LinkedIn post, Reddit post, and Product Hunt copy. Every claim traces to a commit or a user statement. No invented metrics, no fake quotes. Outputs a launch/ folder of markdown drafts plus a manifest.",
+      "displayName": "Launchpad",
+      "category": "developer-tools"
+    },
+    {
+      "name": "pixel-review",
+      "source": "./pixel-review",
+      "version": "0.1.0",
+      "description": "Visual regression gate for agentic UI changes. Captures baseline screenshots before an agent edits UI code, captures again after, and runs a stdlib PNG diff (per-region diff percentages, highlighted diff image) that blocks done claims when the diff exceeds a threshold in unintended regions.",
+      "displayName": "Pixel Review",
+      "category": "developer-tools"
+    },
+    {
+      "name": "ui-polish",
+      "source": "./ui-polish",
+      "version": "0.1.0",
+      "description": "Design-mirror pass that fixes bad AI frontend output. Captures the current UI state, extracts a reference design system (colors, spacing, type scale, radii, shadows) from a real site's CSS or the user's design tokens file, diffs the two, and applies presentation-only fixes in small batches until visual parity. Never touches functionality.",
+      "displayName": "Ui Polish",
       "category": "developer-tools"
     }
   ]

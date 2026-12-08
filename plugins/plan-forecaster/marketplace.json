@@ -1,0 +1,13 @@
+{
+  "name": "plan-forecaster-marketplace",
+  "plugins": [
+    {
+      "name": "plan-forecaster",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Reset-aware quota forecasting for coding plans: parses ZCode rollout logs, projects burn against the plan reset date, and answers the practical question of whether a task of N estimated tokens fits before reset. Includes a --check mode the agent runs before big tasks so a refactor that will not fit gets split instead of half-finished.",
+      "displayName": "Plan Forecaster",
+      "category": "productivity"
+    }
+  ]
+}

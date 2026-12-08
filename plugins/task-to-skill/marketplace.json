@@ -1,0 +1,13 @@
+{
+  "name": "task-to-skill-marketplace",
+  "plugins": [
+    {
+      "name": "task-to-skill",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Turns a finished nontrivial task into a reusable ZCode skill: captures the goal, the exact working procedure, the dead ends, and the varying parameters into a SKILL.md under ~/.zcode/skills, only writing steps that actually ran in the session. Ships a stdlib scaffold_skill.py that generates the SKILL.md skeleton, refuses to overwrite without --force, and prints the file path.",
+      "displayName": "Task to Skill",
+      "category": "productivity"
+    }
+  ]
+}

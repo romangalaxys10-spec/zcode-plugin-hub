@@ -1,0 +1,14 @@
+{
+  "name": "session-fork-marketplace",
+  "plugins": [
+    {
+      "name": "session-fork",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Fork any ZCode session at any turn into a new branch: copies session + messages (+ parts) with ids remapped, automatic backup before write, dry-run and FK checks. Desktop-side implementation of the fork feature zai-org/feedback#1313 requests.",
+      "displayName": "Session Fork",
+      "displayName_i18n": { "zh-CN": "会话分叉" },
+      "category": "productivity"
+    }
+  ]
+}

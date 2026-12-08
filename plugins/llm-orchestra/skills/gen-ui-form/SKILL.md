@@ -36,10 +36,8 @@ If `orchestra_form` or AskUserQuestion is missing, use the locked split in `~/.l
 | `smart` | before PLAN phase |
 | `generic` | the standard four questions |
 
-## Locked default (this host)
+## Locked default
 
-- planner `account:zai-individual-coding-plan/GLM-5.4$max`
-- coder `openrouter/anthropic/claude-sonnet-5.5`
-- reviewer `83cde5a0-a748-4b1a-bd3a-6e1c1d4bab7d/gpt-5.6-terra`
+Locked split lives in `~/.llm-orchestra/config.json`. If ListModels is empty, `orchestra_form` returns an error instead of offering stale ids.
 
 Change with `/orchestra-config`. First match routing is `route-icm-swarm`.

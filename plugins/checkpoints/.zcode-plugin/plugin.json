@@ -1,0 +1,8 @@
+{
+  "name": "checkpoints",
+  "version": "0.1.0",
+  "description": "AntiGem-style project checkpoints for ZCode: a hidden shadow git repository per project snapshots the working tree before agent edits, then lists, diffs and restores those snapshots without touching the project's own .git. Use before multi-file edits, refactors, or any change you may want to undo.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

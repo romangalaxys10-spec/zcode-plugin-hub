@@ -1,0 +1,13 @@
+{
+  "name": "checkpoints-marketplace",
+  "plugins": [
+    {
+      "name": "checkpoints",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "AntiGem-style project checkpoints: shadow git snapshot, list, diff, restore. Does not touch the project's own .git.",
+      "displayName": "Checkpoints",
+      "category": "developer-tools"
+    }
+  ]
+}

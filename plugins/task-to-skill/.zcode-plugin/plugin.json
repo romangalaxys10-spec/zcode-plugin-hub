@@ -1,0 +1,8 @@
+{
+  "name": "task-to-skill",
+  "version": "0.1.0",
+  "description": "Turns a finished nontrivial task into a reusable ZCode skill: after the work is done, it proposes to capture the goal, the exact working procedure, the dead ends, and the varying parameters into a SKILL.md under ~/.zcode/skills, only writing steps that actually ran in this session. Ships a stdlib scaffold_skill.py helper that generates the SKILL.md skeleton with proper frontmatter, refuses to overwrite, and prints the file path.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

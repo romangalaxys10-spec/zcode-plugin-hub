@@ -1,0 +1,13 @@
+{
+  "name": "repo-superagent-marketplace",
+  "plugins": [
+    {
+      "name": "repo-superagent",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Team-oriented GitHub superagent: poll repos for allowlisted @superagent requests, work them in git worktrees as tracked items, default dry-run, human ships. No Feishu, no daemon, no auto-posting.",
+      "displayName": "Repo Superagent",
+      "category": "developer-tools"
+    }
+  ]
+}

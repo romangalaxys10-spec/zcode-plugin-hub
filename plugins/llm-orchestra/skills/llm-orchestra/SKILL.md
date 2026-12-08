@@ -19,6 +19,7 @@ MCP server `llm-orchestra` (in-session names):
 - `mcp__llm-orchestra__orchestra_providers`
 - `mcp__llm-orchestra__orchestra_icm_init`
 - `mcp__llm-orchestra__orchestra_icm_status`
+- `mcp__llm-orchestra__orchestra_form`
 
 Host tools used for session dispatch: `ListModels`, `ListProjects`, `CreateSession`, `WaitSessions`, `ReadSession`, `SendToSession`.
 

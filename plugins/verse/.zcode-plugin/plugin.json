@@ -1,0 +1,7 @@
+{
+  "name": "verse",
+  "version": "0.1.0",
+  "description": "VERSE (Verified Self-Evolving Optimizer, arXiv:2610.02616): evidence-based root-cause diagnosis and gated harness editing. Claims live in an append-only ledger (~/.verse/claims.jsonl) with statuses derived mechanically from experiment records (replay / ablate / substitute / fix_probe / minimize); harness edits land only through before/after gates. ALWAYS-ON for failure diagnosis and harness evolution.",
+  "author": { "name": "d (adapted from wzekai/VERSE, MIT)" },
+  "skills": "./skills"
+}

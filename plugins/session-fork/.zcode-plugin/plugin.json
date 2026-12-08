@@ -1,0 +1,8 @@
+{
+  "name": "session-fork",
+  "version": "0.1.0",
+  "description": "Exposes ZCode's hidden session fork: copies an existing session and its message chain up to any chosen turn into a brand-new session (parent_id set, ids remapped), so you can branch a conversation without overwriting the original. Automatic timestamped backup of the session store before every write, dry-run mode, foreign-key verification after. Implements what zai-org/feedback#1313 asks for, on the desktop/CLI side where the primitives already exist.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

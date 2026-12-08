@@ -1,0 +1,17 @@
+{
+  "name": "stitch-ui",
+  "version": "0.1.0",
+  "description": "Google Stitch UI design for ZCode: the AntiGem Stitch MCP preset (https://stitch.googleapis.com/mcp) plus a skill that drives UI generation with X-Goog-Api-Key. Key is never stored in the plugin; set STITCH_API_KEY in the environment.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands",
+  "mcpServers": {
+    "stitch": {
+      "type": "http",
+      "url": "https://stitch.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "${STITCH_API_KEY}"
+      }
+    }
+  }
+}

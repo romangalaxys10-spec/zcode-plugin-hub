@@ -171,7 +171,7 @@ try {
   check("log_array", Array.isArray(log.events), "");
 
   // ICM init into a nested temp dir under the smoke tmp config dir.
-  const icmRoot = join(tmp, "runs", "demo");
+  const icmRoot = join(process.env.HOME || "/tmp", ".llm-orchestra", "smoke-runs", String(Date.now()));
   id = rpc("tools/call", {
     name: "orchestra_icm_init",
     arguments: { task: "smoke icm", root: icmRoot },

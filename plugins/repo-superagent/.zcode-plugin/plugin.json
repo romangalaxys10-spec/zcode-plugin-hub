@@ -1,0 +1,8 @@
+{
+  "name": "repo-superagent",
+  "version": "0.1.0",
+  "description": "Team-oriented GitHub superagent for ZCode: watch configured repos for @superagent requests from allowlisted authors, turn each into a tracked work item in a git worktree with a brief, and let a human ship. Port of the deepseek-ai dsh-superagent philosophy to a local stdlib CLI: poll, plan, work, and only speak when a person must act.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

@@ -20,10 +20,47 @@ export function icmSkillRoot() {
   return VENDORED;
 }
 
+function realpathSafe(p) {
+  // Realpath existing paths. For a not-yet-created workspace, realpath the
+  // nearest existing ancestor and rejoin the missing tail, so we do not
+  // collapse the target onto that ancestor.
+  const abs = path.resolve(p);
+  try {
+    return fs.realpathSync(abs);
+  } catch {
+    let cur = abs;
+    const tail = [];
+    for (;;) {
+      const parent = path.dirname(cur);
+      if (parent === cur) return abs;
+      tail.unshift(path.basename(cur));
+      cur = parent;
+      try {
+        return path.join(fs.realpathSync(cur), ...tail);
+      } catch {
+        /* keep walking */
+      }
+    }
+  }
+}
+
 function assertSafeWorkspace(root) {
-  const workspace = path.resolve(root);
-  const home = path.resolve(os.homedir());
-  const forbidden = [
+  const workspace = realpathSafe(path.resolve(root));
+  const home = realpathSafe(path.resolve(os.homedir()));
+  // Block these trees entirely (the root and everything inside).
+  const systemTrees = [
+    "/tmp",
+    "/private/tmp",
+    "/etc",
+    "/usr",
+    "/var",
+    "/bin",
+    "/sbin",
+    "/System",
+    "/Library",
+  ].map((p) => realpathSafe(p));
+  // Block only the exact folder, not nested projects under it.
+  const identityForbidden = [
     path.parse(workspace).root,
     home,
     path.join(home, "Documents"),
@@ -31,14 +68,18 @@ function assertSafeWorkspace(root) {
     path.join(home, "Downloads"),
     PLUGIN_ROOT,
     path.dirname(PLUGIN_ROOT),
-    "/tmp",
-    "/private/tmp",
-    "/etc",
-    "/usr",
-    "/var",
-  ];
-  if (forbidden.some((p) => workspace === p || workspace === path.resolve(p))) {
+  ].map((p) => realpathSafe(p));
+  if (identityForbidden.some((p) => workspace === p)) {
     throw new Error(`Refusing to use ${workspace} as an ICM workspace`);
+  }
+  for (const fp of systemTrees) {
+    if (workspace === fp) {
+      throw new Error(`Refusing to use ${workspace} as an ICM workspace`);
+    }
+    const rel = path.relative(fp, workspace);
+    if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) {
+      throw new Error(`Refusing to use ${workspace} as an ICM workspace (inside forbidden root ${fp})`);
+    }
   }
   // Must be at least two levels below the volume root.
   const rel = path.relative(path.parse(workspace).root, workspace);

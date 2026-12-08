@@ -29,7 +29,7 @@ import { buildPipeline, suggestBindings, parseListModels, familyOf } from "../li
 import { callApi, pingProvider } from "../lib/call.mjs";
 import { icmInit, icmPipelineInfo, icmStatus } from "../lib/icm.mjs";
 
-const VERSION = "0.1.0";
+const VERSION = "0.3.0";
 
 const TOOLS = [
   {
@@ -335,15 +335,18 @@ function buildForm(args = {}) {
   const text = String(args.models_text || "");
   const task = String(args.task || "").slice(0, 200);
   const surface = String(args.surface || "generic");
+  if (!text.trim() || !parseListModels(text).length) {
+    return { error: "NO_MODELS", message: "Pass ListModels text" };
+  }
   let locked = {};
   try {
     locked = loadConfig().roles || {};
   } catch {
     locked = {};
   }
-  const tops = text.trim() ? topByRole(text, locked) : null;
-  const opt = (role, fallbackLabel) => {
-    const list = tops?.[role]?.length ? tops[role] : [{ id: locked[role] || fallbackLabel, level: "" }];
+  const tops = topByRole(text, locked);
+  const opt = (role) => {
+    const list = tops[role]?.length ? tops[role] : [];
     return list.slice(0, 4).map((m, i) => ({
       label: i === 0 ? `${m.id} (Recommended)` : m.id,
       description:
@@ -408,19 +411,19 @@ function buildForm(args = {}) {
         question: "Which model plans?",
         header: "Planner",
         multiSelect: false,
-        options: opt("planner", "account:zai-individual-coding-plan/GLM-5.4$max"),
+        options: opt("planner"),
       },
       {
         question: surface === "qa" ? "Which model executes / walks the app?" : "Which model writes code / executes?",
         header: "Coder",
         multiSelect: false,
-        options: opt("coder", "openrouter/anthropic/claude-sonnet-5.5"),
+        options: opt("coder"),
       },
       {
         question: lead,
         header: "Reviewer",
         multiSelect: false,
-        options: opt("reviewer", "83cde5a0-a748-4b1a-bd3a-6e1c1d4bab7d/gpt-5.6-terra"),
+        options: opt("reviewer"),
       },
     ],
   };

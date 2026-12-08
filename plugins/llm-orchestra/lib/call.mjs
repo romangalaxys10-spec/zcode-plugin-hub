@@ -2,6 +2,25 @@
  * Direct API callers for optional provider dispatch (OpenAI-compatible + Anthropic).
  * Session dispatch (the default) does not use this file.
  */
+
+const RETRY_DELAY_MS = 800;
+
+function isRetryableStatus(status) {
+  return status === 429 || (status >= 500 && status <= 599);
+}
+
+async function postJsonWithRetry(url, headers, body, controller, errorLabel) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, { method: "POST", headers, body, signal: controller.signal });
+    if (res.ok) return res;
+    const text = await res.text().catch(() => "");
+    if (!isRetryableStatus(res.status) || attempt >= 1) {
+      throw new Error(`${errorLabel} ${res.status}: ${text.slice(0, 300)}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+  }
+}
+
 export async function callApi(cfg, roleEnv, userPrompt, { timeoutMs = 120000 } = {}) {
   const providers = cfg.providers || {};
   const provider = providers[roleEnv.provider];
@@ -29,25 +48,22 @@ export async function callApi(cfg, roleEnv, userPrompt, { timeoutMs = 120000 } =
   try {
     if (type === "anthropic") {
       const url = baseURL.endsWith("/messages") ? baseURL : `${baseURL}/messages`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
+      const res = await postJsonWithRetry(
+        url,
+        {
           "content-type": "application/json",
           "x-api-key": apiKey,
           "anthropic-version": provider.anthropicVersion || "2023-06-01",
         },
-        body: JSON.stringify({
+        JSON.stringify({
           model: roleEnv.model,
           max_tokens: Number(provider.maxTokens || 4096),
           system: system || undefined,
           messages: [{ role: "user", content: userPrompt }],
         }),
-        signal: controller.signal,
-      });
-      if (!res.ok) {
-        const body = await res.text().catch(() => "");
-        throw new Error(`Anthropic ${res.status}: ${body.slice(0, 300)}`);
-      }
+        controller,
+        "Anthropic",
+      );
       const json = await res.json();
       const text =
         Array.isArray(json?.content)
@@ -58,23 +74,24 @@ export async function callApi(cfg, roleEnv, userPrompt, { timeoutMs = 120000 } =
 
     // Default: OpenAI-compatible chat completions
     const url = baseURL.endsWith("/chat/completions") ? baseURL : `${baseURL}/chat/completions`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
+    const payload = {
+      model: roleEnv.model,
+      messages: system
+        ? [{ role: "system", content: system }, { role: "user", content: userPrompt }]
+        : [{ role: "user", content: userPrompt }],
+      stream: false,
+    };
+    if (provider.maxTokens) payload.max_tokens = Number(provider.maxTokens);
+    const res = await postJsonWithRetry(
+      url,
+      {
         "content-type": "application/json",
         authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model: roleEnv.model,
-        messages: system ? [{ role: "system", content: system }, { role: "user", content: userPrompt }] : [{ role: "user", content: userPrompt }],
-        stream: false,
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      throw new Error(`OpenAI-compatible ${res.status}: ${body.slice(0, 300)}`);
-    }
+      JSON.stringify(payload),
+      controller,
+      "OpenAI-compatible",
+    );
     const json = await res.json();
     const text = json?.choices?.[0]?.message?.content ?? "";
     return { text: String(text), ms: Date.now() - started, model: json?.model || roleEnv.model };
