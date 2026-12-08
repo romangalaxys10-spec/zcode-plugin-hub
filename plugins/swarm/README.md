@@ -9,14 +9,14 @@
 
 ```mermaid
 flowchart TB
-    You[/swarm task/] --> Form[Generative form: who plans, who codes, who QA]
-    Form --> Propose["Orchestrator: seats + protocol<br/>Go, or adjust?"]
+    You[swarm task] --> Form[Generative form]
+    Form --> Propose[Orchestrator seats]
     Propose -->|go| W[Workers in worktrees]
-    W -- same file? --> Lock[They settle it on the board]
-    W --> M[Merge, one at a time]
-    M --> V[Verifier: VERDICT PASS / FAIL]
-    V -- FAIL --> W
-    V -- PASS --> You2([one branch, reviewed])
+    W --> Lock[Settle same file]
+    W --> M[Merge one at a time]
+    M --> V[Verifier]
+    V -->|FAIL| W
+    V -->|PASS| Done([one branch reviewed])
 ```
 
 Board CLI missing? The old worktree partition still runs: non-overlapping slices, one agent each, verified merge. Refuses two tasks on the same file.
