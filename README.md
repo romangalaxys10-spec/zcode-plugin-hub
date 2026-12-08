@@ -18,26 +18,24 @@ No extra API keys. No new subscription. The models are the ones already in ZCode
 
 ```mermaid
 flowchart LR
-    U[You: /orchestra or /swarm] --> F{Generative form}
-    F --> P[Planner<br/>GLM-5.4]
-    P --> C[Coder<br/>Sonnet / FlashX]
-    C --> R[Reviewer<br/>GPT-5.6]
-    R -- VERDICT: FAIL --> C
-    R -- VERDICT: PASS --> D[One branch, reviewed]
+    U[You - orchestra or swarm] --> F[Generative form]
+    F --> P[Planner]
+    P --> C[Coder]
+    C --> R[Reviewer]
+    R -->|FAIL| C
+    R -->|PASS| D[One branch reviewed]
 ```
 
 ```mermaid
 flowchart TB
-    subgraph Swarmstorm
-      O[Orchestrator] --> W1[Worker 1]
-      O --> W2[Worker 2]
-      O --> W3[Worker 3]
-      W1 -- claims file X --> L[Peer-to-peer lock]
-      W2 -- claims file X --> L
-      L --> M[One merge at a time]
-      M --> V[Verifier walks the running app]
-      V -- blockers --> O
-    end
+    O[Orchestrator] --> W1[Worker 1]
+    O --> W2[Worker 2]
+    O --> W3[Worker 3]
+    W1 -- claims file X --> L[Peer lock]
+    W2 -- claims file X --> L
+    L --> M[One merge at a time]
+    M --> V[Verifier walks the app]
+    V -->|blockers| O
 ```
 
 ## Headliners
