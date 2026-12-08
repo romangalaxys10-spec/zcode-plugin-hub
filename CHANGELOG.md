@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 - 2026-12-08
+
+- Added smart (GVS5H Smart Mode v2) to Vibe coding.
+
 ## 0.4.1 - 2026-12-03
 
 - Added stitch-ui and jarvis-voice (GitHub create finally cleared).
