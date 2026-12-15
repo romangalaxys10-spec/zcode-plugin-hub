@@ -88,6 +88,7 @@ Independent Python/Swift-free implementations; Android/Termux parts stay on the 
 | [phone-bridge](https://github.com/romangalaxys10-spec/zcode-phone-bridge) | Task completion pings to your phone over your own Telegram bot; outbound-only, no inbound control channel |
 | [launchpad](https://github.com/romangalaxys10-spec/zcode-launchpad) | Turns recent commits into launch content: changelog, blog draft, X thread, LinkedIn, Reddit, Product Hunt copy |
 | [smm-pilot](https://github.com/romangalaxys10-spec/zcode-smm-pilot) | Marketing/SMM automation: brand intake, 2-week calendar, per-platform drafts in your voice; nothing posts without explicit human approval |
+| [supra-ig](https://github.com/romangalaxys10-spec/zcode-supra-ig) | SUPRA Instagram human-ops + Tengiz outreach for `@supra.smm`: never auto-type the password, never headless-login, no bursts, deposits wedge |
 
 ## Vibe coding
 

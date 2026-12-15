@@ -5,10 +5,10 @@
       "name": "llm-orchestra",
       "source": "./llm-orchestra",
       "version": "0.3.0",
-      "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan \u2192 code \u2192 review pipeline across them using the models already configured in ZCode.",
+      "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan → code → review pipeline across them using the models already configured in ZCode.",
       "displayName": "LLM Orchestra",
       "displayName_i18n": {
-        "zh-CN": "LLM \u7f16\u6392"
+        "zh-CN": "LLM 编排"
       },
       "category": "developer-tools"
     },
@@ -131,6 +131,17 @@
       "description": "Design-mirror pass that fixes bad AI frontend output. Captures the current UI state, extracts a reference design system (colors, spacing, type scale, radii, shadows) from a real site's CSS or the user's design tokens file, diffs the two, and applies presentation-only fixes in small batches until visual parity. Never touches functionality.",
       "displayName": "Ui Polish",
       "category": "developer-tools"
+    },
+    {
+      "name": "supra-ig",
+      "source": {
+        "kind": "github",
+        "repo": "romangalaxys10-spec/zcode-supra-ig"
+      },
+      "version": "0.1.0",
+      "description": "SUPRA Instagram human-ops and Tengiz outreach for @supra.smm. Never auto-type the password. Never headless-login. No bursts. First touch is Tengiz short form. Wedge is deposits, not Rezto replacement.",
+      "displayName": "Supra IG",
+      "category": "marketing"
     }
   ]
 }
