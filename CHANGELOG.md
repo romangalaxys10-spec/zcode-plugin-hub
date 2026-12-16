@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4 - 2026-12-16
+
+- Added skydive (Open Skydive desktop control via MCP) in Vibe coding.
+
 ## 0.4.3 - 2026-12-08
 
 - Added fast (speed protocol) and fable (experience layer, vendored components attributed) to Vibe coding.

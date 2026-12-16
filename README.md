@@ -111,6 +111,7 @@ Independent Python/Swift-free implementations; Android/Termux parts stay on the 
 | [smart](https://github.com/romangalaxys10-spec/zcode-smart) | Smart Mode v2: GVS5H ledger orchestration with 10 research-backed enhancements as a drop-in /smart command; pairs with the LLM Orchestra doc for multi-model dispatch |
 | [fast](https://github.com/romangalaxys10-spec/zcode-fast) | Fast mode speed protocol: one bash call, one line back, shortcut scripts with fable corpus recording, smart escalation clause |
 | [fable](https://github.com/romangalaxys10-spec/zcode-fable) | Self-improving experience layer: fable-family session retrieval, Laya triage + Headroom compression, /smart routing, ViMax/AI4Animation/Remotion video engines (vendored components attributed) |
+| [skydive](https://github.com/romangalaxys10-spec/zcode-skydive) | Full end-to-end Open Skydive desktop control: observe, locate (Valen-Decision), decide, annotate, approved actions; voice/text, local OCR, click gate (Apache-2.0) |
 
 
 ## Multi-model + swarm (Dec 2026)
