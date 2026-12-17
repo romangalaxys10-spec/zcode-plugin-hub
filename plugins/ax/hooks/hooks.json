@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '%s\\n' \"AX always-on: Agent Executor (google/ax). CLI ~/.ax/bin/ax. Local cluster needs Docker (absent). Skill: ~/.zcode/skills/ax/SKILL.md. Doctor: python3 ~/.zcode/skills/ax/scripts/doctor.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

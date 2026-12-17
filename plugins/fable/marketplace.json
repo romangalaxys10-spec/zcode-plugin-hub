@@ -1,0 +1,13 @@
+{
+  "name": "fable-marketplace",
+  "plugins": [
+    {
+      "name": "fable",
+      "source": "./",
+      "version": "0.23.0",
+      "description": "Fable: retrieve task-relevant agent sessions across fable-family Hugging Face datasets; boost with local Laya triage + Headroom compression; route hard tasks into the /smart ledger loop; generate video/animation via vendored ViMax, AI4Animation and Remotion engines; self-improve via a local lesson corpus.",
+      "displayName": "Fable",
+      "category": "developer-tools"
+    }
+  ]
+}

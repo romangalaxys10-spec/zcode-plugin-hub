@@ -1,0 +1,8 @@
+{
+  "name": "smm-pilot",
+  "version": "0.1.0",
+  "description": "Marketing and SMM content automation with a hard human gate: one-time brand intake stored in .smm/brand.json, a 2-week content calendar built from recent project activity (git log, release notes), per-platform drafts (X thread, LinkedIn post, Reddit post, newsletter blurb) written in the user's voice, and nothing published automatically; publishing happens through copy-paste files under .smm/out/ with a manifest, or through documented optional CLI integrations only after an explicit in-session human confirmation, with a posted.jsonl ledger that keeps the calendar from repeating topics.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

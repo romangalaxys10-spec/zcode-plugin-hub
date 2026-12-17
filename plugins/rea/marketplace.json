@@ -1,0 +1,14 @@
+{
+  "name": "rea-marketplace",
+  "plugins": [
+    {
+      "name": "rea",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Reverse engineer anything with agents: brings REA's MCP server (morluto/rea, MIT) into ZCode for inspecting native binaries, JavaScript/Electron apps, ELF/GPU objects and websites, with evidence-backed findings. Wraps the official rea-agents npm package; analyze only software you own or are authorized to test.",
+      "displayName": "REA: Reverse Engineer Anything",
+      "displayName_i18n": { "zh-CN": "REA 逆向工程" },
+      "category": "developer-tools"
+    }
+  ]
+}

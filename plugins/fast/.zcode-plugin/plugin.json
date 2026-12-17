@@ -1,0 +1,8 @@
+{
+  "name": "fast",
+  "version": "0.1.0",
+  "description": "Fast mode speed protocol for hot-path requests: one bash call, one line back carrying ok/exit, prefer pre-built shortcut scripts (second runs are ~100x faster), build-and-record shortcuts for repeat operations, adopt the fable ULTRA speed reply style, and an escalation clause that hands real reasoning (architecture, concurrency, security) to the smart loop instead. Pairs with fable and smart; orchestra fast-path allowed only when the split is locked, no forms on the fast path.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

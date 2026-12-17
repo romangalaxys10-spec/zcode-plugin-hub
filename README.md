@@ -141,6 +141,8 @@ Independent Python/Swift-free implementations; Android/Termux parts stay on the 
 | Plugin | What it does |
 |--------|--------------|
 | [memecoin-kill-relay](https://github.com/romangalaxys10-spec/memecoin-kill-relay) | Kill-first memecoin screening relay, five stages, one veto kills. Based on an X.com post, not verified or personally tested |
+| [claude-optimizer](https://github.com/romangalaxys10-spec/zcode-claude-optimizer) | Claude Code env-var optimization wrapper for ZCode Desktop: timeouts, feature flags, telemetry off, concurrency tweaks |
+| [teamlead](https://github.com/romangalaxys10-spec/zcode-teamlead) | One session operates, supervises and manages your other sessions: assign goals, poll status, redirect drift |
 
 ## Install any of these in 3 steps
 

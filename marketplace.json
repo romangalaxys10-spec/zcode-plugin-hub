@@ -5,10 +5,10 @@
       "name": "llm-orchestra",
       "source": "./llm-orchestra",
       "version": "0.3.0",
-      "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan → code → review pipeline across them using the models already configured in ZCode.",
+      "description": "Antigravity-style LLM orchestration: configure which model plans, which model writes code, and which model reviews/QA, then run a plan \u2192 code \u2192 review pipeline across them using the models already configured in ZCode.",
       "displayName": "LLM Orchestra",
       "displayName_i18n": {
-        "zh-CN": "LLM 编排"
+        "zh-CN": "LLM \u7f16\u6392"
       },
       "category": "developer-tools"
     },
@@ -142,6 +142,350 @@
       "description": "SUPRA Instagram human-ops and Tengiz outreach for @supra.smm. Never auto-type the password. Never headless-login. No bursts. First touch is Tengiz short form. Wedge is deposits, not Rezto replacement.",
       "displayName": "Supra IG",
       "category": "marketing"
+    },
+    {
+      "name": "agent-relay",
+      "source": "./agent-relay",
+      "version": "0.1.0",
+      "description": "Detects the four AntiGem coding agents on this machine (claude, codex, opencode, agy) using the same candidate paths as AntiGem's AgentLocator, and relays one-shot prompts to claude, codex, or opencode via their CLIs. Use when you want a second opinion from another coding agent, or to run a task in a project from a different CLI. Antigravity (agy) is detect-and-version only; its hub gRPC chat is out of scope.",
+      "displayName": "Agent Relay",
+      "category": "developer-tools"
+    },
+    {
+      "name": "android-phone",
+      "source": "./android-phone",
+      "version": "0.1.0",
+      "description": "Control a real Android phone over adb: list devices, shell, tap, swipe, type text, keyevents, screenshots, uiautomator UI tree, guarded APK install, package listing. Works with any Android device over USB or Wireless debugging; AntiGem is not required on the phone. Not an AVD tool.",
+      "displayName": "Android Phone",
+      "category": "developer-tools"
+    },
+    {
+      "name": "attention-inbox",
+      "source": "./attention-inbox",
+      "version": "0.1.0",
+      "description": "Human-in-the-loop queue for ZCode: approvals, questions, stalls and failed work in one JSONL inbox. Show only what needs a person. Complements live-desk (read-only) and jarvis-tasks.",
+      "displayName": "Attention Inbox",
+      "category": "developer-tools"
+    },
+    {
+      "name": "ax",
+      "source": "./ax",
+      "version": "0.1.0",
+      "description": "Always-on Google AX (Agent Executor) for ZCode: declare and run sandboxed agent workloads at scale (Task / Workspace / Gateway / Model) with the kubectl-shaped ax CLI. Wraps google/ax (Apache-2.0). Local cluster needs Docker; the CLI always works.",
+      "displayName": "Ax",
+      "category": "developer-tools"
+    },
+    {
+      "name": "beginner-pilot",
+      "source": "./beginner-pilot",
+      "version": "0.1.0",
+      "description": "Guided mode for coding beginners: the agent narrates every step in plain language while it works, one sentence before each action and a short recap after, keeps a running pilot-notes.md log with the exact commands used, asks for plain-language confirmation before any destructive command, and ends each task with a 3-item recap of what was built, what to try next, and one concept to google.",
+      "displayName": "Beginner Pilot",
+      "category": "developer-tools"
+    },
+    {
+      "name": "chat-zai-bridge",
+      "source": "./chat-zai-bridge",
+      "version": "0.4.1",
+      "description": "Bridge ZCode to the free GLM models on chat.z.ai: MCP tools for model listing, status and chat completions via chat.z.ai's own web API, with a Safari in-page fallback that hands the site's Aliyun slide captcha to the human when the server demands it. Unofficial; not affiliated with Z.ai.",
+      "displayName": "Chat Zai Bridge",
+      "category": "developer-tools"
+    },
+    {
+      "name": "cloud-env",
+      "source": "./cloud-env",
+      "version": "0.1.0",
+      "description": "Per-repo tmux environments that outlive ZCode: one detached session named agenv-<sha8> per repo, optional SSH host so the env lives on the server, plus exec, status, logs, ports, and stop. Close the laptop and the build continues.",
+      "displayName": "Cloud Env",
+      "category": "developer-tools"
+    },
+    {
+      "name": "config-sync",
+      "source": "./config-sync",
+      "version": "0.1.0",
+      "description": "One canonical provider and MCP config exported to every AI coding harness: ZCode, Claude Code, Codex CLI, OpenCode, Cursor, Cline, Roo Code and Goose formats are rendered from a single 0600 source file that stores env var names, never secret values. Dry-run diffs show what would change before anything is written.",
+      "displayName": "Config Sync",
+      "category": "developer-tools"
+    },
+    {
+      "name": "context-forge",
+      "source": "./context-forge",
+      "version": "0.1.0",
+      "description": "Session hygiene for long builds. HANDOFF compacts the current session into a dated handoff brief (goal, decisions with reasons, invariants, touched-file map, current state, next steps, open questions) saved to .zcode/handoffs/ so a fresh session resumes without quality loss. CONVENTIONS derives project rules from the actual codebase and merges them into AGENTS.md, each rule marked with its file:line evidence. REFRESH updates an existing handoff after more work. Briefs are facts extracted from the session and code, never invented; every claim carries a pointer.",
+      "displayName": "Context Forge",
+      "category": "developer-tools"
+    },
+    {
+      "name": "deep-research",
+      "source": "./deep-research",
+      "version": "0.1.0",
+      "description": "Multi-source research automation that turns a question into a cited one-page brief: splits the question into sub-questions, fans out subagents over WebSearch/WebFetch, merges findings while keeping contradictions visible, and writes a verdict-first markdown brief where every claim carries an inline [n] citation into a numbered source list, with a citation_check.py gate that rejects bare claims and orphan citation markers.",
+      "displayName": "Deep Research",
+      "category": "developer-tools"
+    },
+    {
+      "name": "dep-pin",
+      "source": "./dep-pin",
+      "version": "0.1.0",
+      "description": "Dependency honesty gate. Scans a project for package.json, requirements.txt, and pyproject.toml declarations; verifies each package against its public registry (registry.npmjs.org, pypi.org) via urllib; compares the declared or pinned version against the latest; flags nonexistent, hallucinated, deprecated, or drifted pins. Exits nonzero when any package does not exist or its exact pin has no such release. Requests are batched politely with a delay between calls.",
+      "displayName": "Dep Pin",
+      "category": "developer-tools"
+    },
+    {
+      "name": "fable",
+      "source": "./fable",
+      "version": "0.23.0",
+      "description": "Fable: retrieve task-relevant agent sessions across all fable-family Hugging Face datasets; boost with local Laya triage + Headroom compression; route hard tasks into the /smart ledger loop; generate realistic, emotional video/animation via vendored ViMax, AI4Animation and Remotion engines (+ Runway cloud backend); self-improve via a local lesson corpus.",
+      "displayName": "Fable",
+      "category": "developer-tools"
+    },
+    {
+      "name": "fast",
+      "source": "./fast",
+      "version": "0.1.0",
+      "description": "Fast mode speed protocol for hot-path requests: one bash call, one line back carrying ok/exit, prefer pre-built shortcut scripts (second runs are ~100x faster), build-and-record shortcuts for repeat operations, adopt the fable ULTRA speed reply style, and an escalation clause that hands real reasoning (architecture, concurrency, security) to the smart loop instead. Pairs with fable and smart; orchestra fast-path allowed only when the split is locked, no forms on the fast path.",
+      "displayName": "Fast",
+      "category": "developer-tools"
+    },
+    {
+      "name": "free-route",
+      "source": "./free-route",
+      "version": "0.1.0",
+      "description": "Latency scoreboard and failover notes for OpenAI-compatible model endpoints: probes each configured endpoint (TTFB and total, small request), keeps an EWMA history across runs, and prints a ranked fastest-first table with degraded providers flagged. Reads auth header names from config, never secret values.",
+      "displayName": "Free Route",
+      "category": "developer-tools"
+    },
+    {
+      "name": "git-story",
+      "source": "./git-story",
+      "version": "0.1.1",
+      "description": "Auto-commit narratives: drafts conventional commit messages from the staged diff (not the file list), writes pull request descriptions structured as what/why/how-tested, and produces a weekly 'what I built' digest from git log in plain human voice. Never invents intent the diff does not support.",
+      "displayName": "Git Story",
+      "category": "developer-tools"
+    },
+    {
+      "name": "jarvis-voice",
+      "source": "./jarvis-voice",
+      "version": "0.1.0",
+      "description": "Spoken AntiGem Jarvis updates on macOS: `say` for task events, finished work and approvals. No wake word, no microphone. Pairs with jarvis-tasks. Off until you call it.",
+      "displayName": "Jarvis Voice",
+      "category": "developer-tools"
+    },
+    {
+      "name": "last-mile",
+      "source": "./last-mile",
+      "version": "0.1.0",
+      "description": "Kills the last 20% of an almost-finished project. Scans the repo for unfinished edges: TODO/FIXME/HACK markers, missing UI states (empty/loading/error/404), production basics (favicon, meta/OG tags, robots.txt, error boundaries), unhandled promises and exceptions, console.log debris, and placeholder text. Emits a prioritized punch list; then the agent fixes items in order, one commit each.",
+      "displayName": "Last Mile",
+      "category": "developer-tools"
+    },
+    {
+      "name": "live-desk",
+      "source": "./live-desk",
+      "version": "0.1.0",
+      "description": "A read-only local web desk for watching ZCode work, in the spirit of Mika's task desk: lists live sessions, shows each conversation's messages, and today's token burn, auto-refreshing every 5 seconds. Binds 127.0.0.1 on a random port under a secret link (the link is the key); the session store is opened read-only and nothing is ever written.",
+      "displayName": "Live Desk",
+      "category": "developer-tools"
+    },
+    {
+      "name": "mcp-doctor",
+      "source": "./mcp-doctor",
+      "version": "0.1.0",
+      "description": "Diagnoses and fixes MCP server configs across AI coding clients (ZCode, Claude Code, Cline, OpenCode, Goose). Discovers standard config paths, validates JSON, detects stdio vs http vs sse transport mismatches (the most common MCP failure), probes each server with a minimal initialize handshake (spawn+JSON-RPC for stdio, urllib POST for http), prints a per-server status table with exact fix suggestions, and can rewrite configs with --fix.",
+      "displayName": "Mcp Doctor",
+      "category": "developer-tools"
+    },
+    {
+      "name": "memecoin-kill-relay",
+      "source": "./memecoin-kill-relay",
+      "version": "0.1.0",
+      "description": "Kill-first memecoin screening relay from 0xNevsky's 13-line prompt: five stages (SCOUT, FILTER, ANALYST, EXECUTOR, RISK) pass each candidate down the chain and any single veto kills the coin. Analysis and vetting only; no trade is executed without explicit human approval.",
+      "displayName": "Memecoin Kill Relay",
+      "category": "developer-tools"
+    },
+    {
+      "name": "mika-bridge",
+      "source": "./mika-bridge",
+      "version": "0.1.0",
+      "description": "Bridge ZCode to Mika (github.com/wangzan101/mika, Apache-2.0), an on-device AI agent on an Android phone, so desktop tasks can be handed to the phone. Wraps the documented mika CLI: check prerequisites (adb, phone online), connect over USB, then run the task lifecycle: send task text, list tasks, poll status, answer follow-up questions, fetch results, cancel. Payments and consent steps are phone-only and are never approved from the desktop.",
+      "displayName": "Mika Bridge",
+      "category": "developer-tools"
+    },
+    {
+      "name": "miniapps",
+      "source": "./miniapps",
+      "version": "0.1.0",
+      "description": "Scaffold, validate and package AntiGem mini apps from the Mac: a minimal valid manifest.json and offline HTML/JS app (blank, tally or notes template), manifest checks, and unsigned .agapp zip packing. Signing is left to agapp.mjs in the AntiGem repo (Node).",
+      "displayName": "Miniapps",
+      "category": "developer-tools"
+    },
+    {
+      "name": "net-inspector",
+      "source": "./net-inspector",
+      "version": "0.1.0",
+      "description": "Live view of what agent/MCP processes are talking to: lsof/nettop snapshots of agent process sockets, port ownership lookups, JSONL URL log tails, deduped URL lists from ZCode rollout logs, and reverse-DNS guesses for each remote on :443/:80. Not a TLS MITM; it cannot show request bodies.",
+      "displayName": "Net Inspector",
+      "category": "developer-tools"
+    },
+    {
+      "name": "night-shift",
+      "source": "./night-shift",
+      "version": "0.2.0",
+      "description": "Overnight batch runner: queue tasks before bed, a declared auto-approval policy lets safe operations (edits in allowed dirs, tests, linters, scratch-branch commits) run unattended, ask-tier operations (payment, send-message, publish, purchase) stop with a clear ASK line and an 'asked' status instead of running, anything risky parks with a reason, and a morning digest reports what finished, asked, parked, or failed. Never pushes, never auto-approves outside the policy.",
+      "displayName": "Night Shift",
+      "category": "developer-tools"
+    },
+    {
+      "name": "notes",
+      "source": "./notes",
+      "version": "0.1.0",
+      "description": "AntiGem Notes & To-dos for ZCode: persistent notes and checklists the agent can search, create, edit and tick, stored as JSONL under ~/.zcode/notes. Not a preferences store; this is the phone-app notepad, ported.",
+      "displayName": "Notes",
+      "category": "developer-tools"
+    },
+    {
+      "name": "phone-bridge",
+      "source": "./phone-bridge",
+      "version": "0.1.0",
+      "description": "Send ZCode status pings to a user-supplied Telegram chat (bot token + chat id in a local 0600 config file): setup guidance, start/done/failed notifications with exit codes and output tails, and a waiting-for-you ping so the user can answer in the normal chat from their phone. Outbound only by design: no inbound control channel, no remote shell, no auto-approval.",
+      "displayName": "Phone Bridge",
+      "category": "developer-tools"
+    },
+    {
+      "name": "plugin-update-watch",
+      "source": "./plugin-update-watch",
+      "version": "0.1.1",
+      "description": "Safe updater for ZCode plugins and skills installed from git or local sources. Audits every installed source (workspace plugin dirs, installed cache), fetches upstream, and shows the commit and version delta before touching anything. Upgrades re-download or git pull into the source dir under a backup tag created first; manifest validation runs after each upgrade and a failed check triggers a rollback to the pre-upgrade ref. git reset is never used. Never pushes and never force-pulls.",
+      "displayName": "Plugin Update Watch",
+      "category": "developer-tools"
+    },
+    {
+      "name": "prefs-memory",
+      "source": "./prefs-memory",
+      "version": "0.1.0",
+      "description": "Persistent, structured user preferences for every ZCode session. Prefs live in a 0600 JSON file (~/.zcode/prefs-memory.json) with id, text, scope (always/code/comms) and added date; a stdlib CLI covers set, get, list, remove, export. A SessionStart hook runs export at session start so the compact markdown pref block is injected automatically as additionalContext. Similar prefs dedupe on write; the store caps at 50 prefs.",
+      "displayName": "Prefs Memory",
+      "category": "developer-tools"
+    },
+    {
+      "name": "privacy-scan",
+      "source": "./privacy-scan",
+      "version": "0.1.1",
+      "description": "Pre-send gate for agent payloads: scans files or piped text for API keys, private key blocks, JWTs, credentialed connection strings, emails, phone numbers and .env-style content before anything is transmitted to a model provider or pasted into a prompt. Reports exact line:column findings with redaction suggestions and exits 20 when anything is found. Includes a --selftest mode whose built-in fixtures prove every pattern class fires.",
+      "displayName": "Privacy Scan",
+      "category": "developer-tools"
+    },
+    {
+      "name": "prompt-lab",
+      "source": "./prompt-lab",
+      "version": "0.1.1",
+      "description": "A/B harness for prompts and skills: define a fixture set and a weighted rubric, run variant A and variant B against the same fixtures with fresh subagents (no cross-contamination), auto-score the objective criteria, hand the LLM-judged criteria to the agent, and produce a comparison table plus a verdict naming the diff that mattered.",
+      "displayName": "Prompt Lab",
+      "category": "developer-tools"
+    },
+    {
+      "name": "rea",
+      "source": "./rea",
+      "version": "0.1.0",
+      "description": "Reverse engineer anything with agents: brings REA's MCP server (github.com/morluto/rea, MIT) into ZCode, so the agent can inspect native binaries, JavaScript/Electron apps, ELF/GPU objects and websites and return findings with evidence. Wraps the official rea-agents package; native analysis can use an existing Hopper, Ghidra, IDA or Kuna installation. Analyze only software you own or are authorized to test.",
+      "displayName": "Rea",
+      "category": "developer-tools"
+    },
+    {
+      "name": "roast-my-app",
+      "source": "./roast-my-app",
+      "version": "0.1.0",
+      "description": "Brutal but fair reviewer for a live web app. Captures the app visually (browser tool or user screenshots), scores 6 dimensions from 1 to 5 (first impression, UX/flows, copywriting, performance signals, security smells, mobile-readiness), probes security headers and page metadata with a stdlib script, then delivers a blunt verdict: total score, the 3 fixes that would raise it most, and a shareable markdown scorecard the user can post to Reddit or X.",
+      "displayName": "Roast My App",
+      "category": "developer-tools"
+    },
+    {
+      "name": "site-playbooks",
+      "source": "./site-playbooks",
+      "version": "0.1.0",
+      "description": "Per-site usage-knowledge playbooks for browser-operating agents. A lookup command finds the playbook matching the domain or pattern of the target URL (most specific match wins) and prints its quirks, login flow, anti-bot notes, and reliable selector strategy; an add command validates new community playbooks and refuses duplicates; a lint check parses every playbook. Before any browser task, the agent runs lookup and applies the playbook. Playbooks are community-contributed and marked as such: verify before relying on them.",
+      "displayName": "Site Playbooks",
+      "category": "developer-tools"
+    },
+    {
+      "name": "skill-curator",
+      "source": "./skill-curator",
+      "version": "0.1.0",
+      "description": "Manage the local ZCode skill ecosystem: scan ~/.zcode/skills, ~/.agents/skills and the plugin cache into a catalog, search it, audit for duplicates, stale script references and missing frontmatter, dedupe with a keep-one-remove-rest plan, install new skills from a marketplace folder or repo zip with a dry-run file list, and remove skills only after a backup and explicit user confirmation.",
+      "displayName": "Skill Curator",
+      "category": "developer-tools"
+    },
+    {
+      "name": "skill-example-gen",
+      "source": "./skill-example-gen",
+      "version": "0.1.1",
+      "description": "Turns any SKILL.md into worked examples and smoke tests: parses the skill's frontmatter, steps, and referenced scripts, generates 2-3 grounded worked examples (input, expected output, per-step agent behavior) appended under a '## Worked example' section, and emits a plain-python assert-based tests/test_scripts.py under the plugin's tests/ directory that checks each referenced script for --help exit 0, byte-compile, a happy path with temp fixtures, and a failure path with its expected exit code. Safe by construction: all test fixtures live in temp directories.",
+      "displayName": "Skill Example Gen",
+      "category": "developer-tools"
+    },
+    {
+      "name": "skydive",
+      "source": "./skydive",
+      "version": "0.1.0",
+      "description": "Full end-to-end Open Skydive in ZCode: observe the screen, locate any UI element or icon (Valen-Decision), ask structured screen questions, annotate, and run desktop actions through an approval gate. Voice/text desktop control with local OCR; wraps Valen-Team/open-skydive (Apache-2.0). Analyze and control only machines you own.",
+      "displayName": "Skydive",
+      "category": "developer-tools"
+    },
+    {
+      "name": "smart",
+      "source": "./smart",
+      "version": "1.1.0",
+      "description": "Smart Mode v2 for hard tasks: ports the GVS5H ledger-orchestration technique into a drop-in /smart command with auto-triggering, then goes 10 research-backed enhancements beyond it (adversarial test-writer, parallel approach racing, difficulty-adaptive budgets, structured reflection, scrutiny selection, backtracking checkpoints, self-attack pass, model-per-role, workflow memory, handoff discipline). The same model, invoked in fresh contexts per role, coordinating only through a shared filesystem ledger, beats a single long-context attempt on hard problems. v1.1: generative UI role form (orchestra_form) before dispatch; Swarmstorm preferred for fan-out steps.",
+      "displayName": "Smart",
+      "category": "developer-tools"
+    },
+    {
+      "name": "smm-pilot",
+      "source": "./smm-pilot",
+      "version": "0.1.0",
+      "description": "Marketing and SMM content automation with a hard human gate: one-time brand intake stored in .smm/brand.json, a 2-week content calendar built from recent project activity (git log, release notes), per-platform drafts (X thread, LinkedIn post, Reddit post, newsletter blurb) written in the user's voice, and nothing published automatically; publishing happens through copy-paste files under .smm/out/ with a manifest, or through documented optional CLI integrations only after an explicit in-session human confirmation, with a posted.jsonl ledger that keeps the calendar from repeating topics.",
+      "displayName": "Smm Pilot",
+      "category": "developer-tools"
+    },
+    {
+      "name": "token-alarm",
+      "source": "./token-alarm",
+      "version": "0.1.0",
+      "description": "Watches time-limited free-token promo windows (e.g. z.ai off-peak token drops that must be claimed within about 8 hours) so the user never misses one. A local 0600 config defines the window start/end, timezone, and an optional claim-status URL; a stdlib check script computes closed/open/expiring state with minutes left, optionally corroborates with an HTTP marker check, and emits a markdown status plus a loud terminal banner. When the window is open it prints the exact notification message and, if the phone-bridge plugin is installed, the ready-to-run send command. It never auto-claims: claiming stays a human click.",
+      "displayName": "Token Alarm",
+      "category": "developer-tools"
+    },
+    {
+      "name": "usage-dashboard",
+      "source": "./usage-dashboard",
+      "version": "0.1.1",
+      "description": "Token and cost dashboard from ZCode rollout logs at ~/.zcode/cli/rollout/model-io-sess_*.jsonl. Parses JSONL turns (tolerating missing or renamed fields), aggregates tokens per day, per session, and per model, estimates cost only when a user-supplied per-model price JSON is given (no hardcoded prices), and emits a markdown table plus an optional self-contained HTML report.",
+      "displayName": "Usage Dashboard",
+      "category": "developer-tools"
+    },
+    {
+      "name": "web-ai-chats",
+      "source": "./web-ai-chats",
+      "version": "0.1.5",
+      "description": "Ask Qwen (chat.qwen.ai), DeepSeek (chat.deepseek.com) and Yandex Alice (alice.yandex.ru) from ZCode through the user's own logged-in browser sessions. Human-paced typing, no agent identity in outgoing prompts, Qwen4-Max-Preview first with automatic model fallback. Unofficial; personal web-session use only.",
+      "displayName": "Web Ai Chats",
+      "category": "developer-tools"
+    },
+    {
+      "name": "claude-optimizer",
+      "source": "./claude-optimizer",
+      "version": "0.1.0",
+      "description": "Claude Code env-var optimization wrapper for ZCode Desktop",
+      "displayName": "Claude-Optimizer",
+      "category": "developer-tools"
+    },
+    {
+      "name": "teamlead",
+      "source": "./teamlead",
+      "version": "0.1.0",
+      "description": "TeamLead: one session supervises and manages your other ZCode sessions",
+      "displayName": "Teamlead",
+      "category": "developer-tools"
     }
   ]
 }

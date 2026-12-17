@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=ZCode
+Comment=ZCode Desktop App (Optimized Wrapper)
+Exec=/opt/ZCode/zcode %U
+Terminal=false
+Type=Application
+Icon=zcode
+Categories=Development;
+MimeType=x-scheme-handler/zcode;
+StartupWMClass=ZCode
+StartupNotify=true

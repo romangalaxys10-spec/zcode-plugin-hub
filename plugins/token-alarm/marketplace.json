@@ -1,0 +1,13 @@
+{
+  "name": "token-alarm-marketplace",
+  "plugins": [
+    {
+      "name": "token-alarm",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Watches time-limited free-token promo windows (e.g. z.ai off-peak token drops that must be claimed within about 8 hours) so the user never misses one. A local 0600 config defines the window start/end, timezone, and an optional claim-status URL; a stdlib check script computes closed/open/expiring state with minutes left, optionally corroborates with an HTTP marker check, and emits a markdown status plus a loud terminal banner. When the window is open it prints the exact notification message and, if the phone-bridge plugin is installed, the ready-to-run send command. It never auto-claims: claiming stays a human click.",
+      "displayName": "Token Alarm",
+      "category": "productivity"
+    }
+  ]
+}

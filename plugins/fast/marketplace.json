@@ -1,0 +1,13 @@
+{
+  "name": "fast-marketplace",
+  "plugins": [
+    {
+      "name": "fast",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Fast mode speed protocol: one bash call, one line back, shortcut scripts, smart escalation clause. Pairs with fable and smart.",
+      "displayName": "Fast Mode",
+      "category": "developer-tools"
+    }
+  ]
+}

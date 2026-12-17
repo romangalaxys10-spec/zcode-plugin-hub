@@ -1,0 +1,14 @@
+{
+  "name": "smart-marketplace",
+  "plugins": [
+    {
+      "name": "smart",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Smart Mode v2 for hard tasks: GVS5H ledger-orchestration with 10 research-backed enhancements, drop-in /smart command with auto-triggering. No API keys required.",
+      "displayName": "Smart Mode (GVS5H v2)",
+      "category": "developer-tools"
+    }
+  ],
+  "version": "1.1.0"
+}

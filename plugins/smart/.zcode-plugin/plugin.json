@@ -1,0 +1,10 @@
+{
+  "name": "smart",
+  "version": "1.1.0",
+  "description": "Smart Mode v2 for hard tasks: ports the GVS5H ledger-orchestration technique into a drop-in /smart command with auto-triggering, then goes 10 research-backed enhancements beyond it (adversarial test-writer, parallel approach racing, difficulty-adaptive budgets, structured reflection, scrutiny selection, backtracking checkpoints, self-attack pass, model-per-role, workflow memory, handoff discipline). The same model, invoked in fresh contexts per role, coordinating only through a shared filesystem ledger, beats a single long-context attempt on hard problems. v1.1: generative UI role form (orchestra_form) before dispatch; Swarmstorm preferred for fan-out steps.",
+  "author": {
+    "name": "Roman's zcode agent"
+  },
+  "skills": "./skills",
+  "commands": "./commands"
+}

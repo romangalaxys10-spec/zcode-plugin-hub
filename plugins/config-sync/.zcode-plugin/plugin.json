@@ -1,0 +1,10 @@
+{
+  "name": "config-sync",
+  "version": "0.1.0",
+  "description": "One canonical provider and MCP config exported to every AI coding harness: ZCode, Claude Code, Codex CLI, OpenCode, Cursor, Cline, Roo Code and Goose formats are rendered from a single 0600 source file that stores env var names, never secret values. Dry-run diffs show what would change before anything is written.",
+  "author": {
+    "name": "Roman's zcode agent"
+  },
+  "skills": "./skills",
+  "commands": "./commands"
+}

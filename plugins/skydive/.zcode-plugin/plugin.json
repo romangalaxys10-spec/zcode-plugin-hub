@@ -1,0 +1,14 @@
+{
+  "name": "skydive",
+  "version": "0.1.0",
+  "description": "Full end-to-end Open Skydive in ZCode: observe the screen, locate any UI element or icon (Valen-Decision), ask structured screen questions, annotate, and run desktop actions through an approval gate. Voice/text desktop control with local OCR; wraps Valen-Team/open-skydive (Apache-2.0). Analyze and control only machines you own.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands",
+  "mcpServers": {
+    "skydive": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/mcp-launch.mjs"]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "mika-bridge-marketplace",
+  "plugins": [
+    {
+      "name": "mika-bridge",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Bridge ZCode to Mika (github.com/wangzan101/mika, Apache-2.0), an on-device AI agent on Android, so desktop tasks can be handed to the phone. Wraps the documented mika CLI: prerequisites, connect, send/list/poll/answer/result/cancel. Payments and consent are phone-only and never approved from the desktop.",
+      "displayName": "Mika Bridge",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "smm-pilot-marketplace",
+  "plugins": [
+    {
+      "name": "smm-pilot",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "SMM content pipeline with a hard human gate: brand intake, two-week calendar, per-platform drafts, copy-paste output or CLI publish only with in-session --approved-by-human. Caveat: the gate is procedural; the plugin has no way to prove the draft was read before publishing.",
+      "displayName": "SMM Pilot",
+      "category": "productivity"
+    }
+  ]
+}

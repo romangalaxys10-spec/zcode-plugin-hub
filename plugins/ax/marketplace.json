@@ -1,0 +1,13 @@
+{
+  "name": "ax-marketplace",
+  "plugins": [
+    {
+      "name": "ax",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Always-on Google AX (Agent Executor): Task / Workspace / Gateway / Model, kubectl-shaped ax CLI. Wraps google/ax (Apache-2.0). Local cluster needs Docker; CLI always works.",
+      "displayName": "AX — Agent Executor",
+      "category": "developer-tools"
+    }
+  ]
+}

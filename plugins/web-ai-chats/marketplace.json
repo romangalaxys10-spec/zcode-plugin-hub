@@ -1,0 +1,19 @@
+{
+  "name": "web-ai-chats-local",
+  "plugins": [
+    {
+      "name": "web-ai-chats",
+      "source": "./",
+      "version": "0.1.5",
+      "description": "Ask Qwen, DeepSeek and Yandex Alice from ZCode through the user's own logged-in browser sessions. Human-paced, no agent identity, Qwen4-Max-Preview first with auto fallback.",
+      "displayName": "Web AI Chats",
+      "displayName_i18n": {
+        "zh-CN": "网页 AI 聊天桥"
+      },
+      "description_i18n": {
+        "zh-CN": "让 ZCode 以用户自己的浏览器会话询问 Qwen、DeepSeek 和 Yandex Alice：类人节奏、不暴露 agent 身份、Qwen4 优先自动降级。"
+      },
+      "category": "developer-tools"
+    }
+  ]
+}

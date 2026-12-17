@@ -1,0 +1,8 @@
+{
+  "name": "net-inspector",
+  "version": "0.1.0",
+  "description": "Live view of what agent/MCP processes are talking to: lsof/nettop snapshots of agent process sockets, port ownership lookups, JSONL URL log tails, deduped URL lists from ZCode rollout logs, and reverse-DNS guesses for each remote on :443/:80. Not a TLS MITM; it cannot show request bodies.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

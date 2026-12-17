@@ -1,0 +1,13 @@
+{
+  "name": "dep-pin-marketplace",
+  "plugins": [
+    {
+      "name": "dep-pin",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Dependency honesty gate: scans package.json, requirements.txt, and pyproject.toml declarations, verifies each package against registry.npmjs.org or pypi.org (live registry check), fetches the latest version, and compares against the declared/pinned version. Exits nonzero when any package does not exist or its exact pin names a version that has no release. Caveat: needs network access; rows that could not be reached are marked offline and must not be read as clean. Registry calls are rate-limited politely.",
+      "displayName": "Dep Pin",
+      "category": "developer-tools"
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.6 - 2026-12-17
+
+- Hub is now a full marketplace: 57 plugin folders under plugins/ + root marketplace.json. Added claude-optimizer and teamlead. chatgpt-headless and discord-research remain omitted (private).
+
 ## 0.4.5 - 2026-12-17
 
 - Added ax (Google Agent Executor, always-on) in Vibe coding.

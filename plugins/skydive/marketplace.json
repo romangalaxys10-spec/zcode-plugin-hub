@@ -1,0 +1,13 @@
+{
+  "name": "skydive-marketplace",
+  "plugins": [
+    {
+      "name": "skydive",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Full end-to-end Open Skydive in ZCode: screen observe, UI locate, structured decisions, annotations, and approved desktop actions. Wraps Valen-Team/open-skydive (Apache-2.0). Local OCR + click approval; control only machines you own.",
+      "displayName": "Open Skydive",
+      "category": "developer-tools"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "live-desk",
+  "version": "0.1.0",
+  "description": "A read-only local web desk for watching ZCode work, in the spirit of Mika's task desk: lists live sessions, shows each conversation's messages, and today's token burn, auto-refreshing every 5 seconds. Binds 127.0.0.1 on a random port under a secret link (the link is the key); the session store is opened read-only and nothing is ever written.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "dep-pin",
+  "version": "0.1.0",
+  "description": "Dependency honesty gate. Scans a project for package.json, requirements.txt, and pyproject.toml declarations; verifies each package against its public registry (registry.npmjs.org, pypi.org) via urllib; compares the declared or pinned version against the latest; flags nonexistent, hallucinated, deprecated, or drifted pins. Exits nonzero when any package does not exist or its exact pin has no such release. Requests are batched politely with a delay between calls.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

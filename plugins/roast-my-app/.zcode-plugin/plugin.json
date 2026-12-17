@@ -1,0 +1,8 @@
+{
+  "name": "roast-my-app",
+  "version": "0.1.0",
+  "description": "Brutal but fair reviewer for a live web app. Captures the app visually (browser tool or user screenshots), scores 6 dimensions from 1 to 5 (first impression, UX/flows, copywriting, performance signals, security smells, mobile-readiness), probes security headers and page metadata with a stdlib script, then delivers a blunt verdict: total score, the 3 fixes that would raise it most, and a shareable markdown scorecard the user can post to Reddit or X.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

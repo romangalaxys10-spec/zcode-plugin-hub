@@ -1,0 +1,13 @@
+{
+  "name": "miniapps-marketplace",
+  "plugins": [
+    {
+      "name": "miniapps",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Scaffold, validate and package AntiGem mini apps from the Mac: minimal valid manifest.json, offline HTML/JS templates (blank, tally, notes), manifest checks, unsigned .agapp zips. Signing is left to agapp.mjs in the AntiGem repo (Node required).",
+      "displayName": "Mini Apps",
+      "category": "developer-tools"
+    }
+  ]
+}

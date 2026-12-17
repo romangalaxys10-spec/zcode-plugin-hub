@@ -1,0 +1,13 @@
+{
+  "name": "attention-inbox-marketplace",
+  "plugins": [
+    {
+      "name": "attention-inbox",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Human-in-the-loop queue of approvals and questions. Show only what needs a person.",
+      "displayName": "Attention Inbox",
+      "category": "productivity"
+    }
+  ]
+}

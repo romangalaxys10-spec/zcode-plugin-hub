@@ -1,0 +1,17 @@
+{
+  "name": "rea",
+  "version": "0.1.0",
+  "description": "Reverse engineer anything with agents: brings REA's MCP server (github.com/morluto/rea, MIT) into ZCode, so the agent can inspect native binaries, JavaScript/Electron apps, ELF/GPU objects and websites and return findings with evidence. Wraps the official rea-agents package; native analysis can use an existing Hopper, Ghidra, IDA or Kuna installation. Analyze only software you own or are authorized to test.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands",
+  "mcpServers": {
+    "rea": {
+      "command": "npx",
+      "args": ["-y", "rea-agents@6.8.0", "mcp"],
+      "env": {
+        "REA_MCP_INPUT_SCHEMA_PROFILE": "compact"
+      }
+    }
+  }
+}

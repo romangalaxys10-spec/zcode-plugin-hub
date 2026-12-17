@@ -1,0 +1,9 @@
+{
+  "name": "ax",
+  "version": "0.1.0",
+  "description": "Always-on Google AX (Agent Executor) for ZCode: declare and run sandboxed agent workloads at scale (Task / Workspace / Gateway / Model) with the kubectl-shaped ax CLI. Wraps google/ax (Apache-2.0). Local cluster needs Docker; the CLI always works.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands",
+  "hooks": "./hooks/hooks.json"
+}

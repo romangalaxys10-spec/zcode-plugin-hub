@@ -1,0 +1,8 @@
+{
+  "name": "miniapps",
+  "version": "0.1.0",
+  "description": "Scaffold, validate and package AntiGem mini apps from the Mac: a minimal valid manifest.json and offline HTML/JS app (blank, tally or notes template), manifest checks, and unsigned .agapp zip packing. Signing is left to agapp.mjs in the AntiGem repo (Node).",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

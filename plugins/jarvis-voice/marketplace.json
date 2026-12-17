@@ -1,0 +1,13 @@
+{
+  "name": "jarvis-voice-marketplace",
+  "plugins": [
+    {
+      "name": "jarvis-voice",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Spoken AntiGem Jarvis updates on macOS via `say`. Pairs with jarvis-tasks. No wake word, no microphone.",
+      "displayName": "Jarvis Voice",
+      "category": "productivity"
+    }
+  ]
+}

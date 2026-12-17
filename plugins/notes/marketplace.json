@@ -1,0 +1,13 @@
+{
+  "name": "notes-marketplace",
+  "plugins": [
+    {
+      "name": "notes",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "AntiGem Notes & To-dos: persistent notes and checklists the agent can search and edit.",
+      "displayName": "Notes",
+      "category": "productivity"
+    }
+  ]
+}

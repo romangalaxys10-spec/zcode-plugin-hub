@@ -1,0 +1,8 @@
+{
+  "name": "agent-relay",
+  "version": "0.1.0",
+  "description": "Detects the four AntiGem coding agents on this machine (claude, codex, opencode, agy) using the same candidate paths as AntiGem's AgentLocator, and relays one-shot prompts to claude, codex, or opencode via their CLIs. Use when you want a second opinion from another coding agent, or to run a task in a project from a different CLI. Antigravity (agy) is detect-and-version only; its hub gRPC chat is out of scope.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "notes",
+  "version": "0.1.0",
+  "description": "AntiGem Notes & To-dos for ZCode: persistent notes and checklists the agent can search, create, edit and tick, stored as JSONL under ~/.zcode/notes. Not a preferences store; this is the phone-app notepad, ported.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

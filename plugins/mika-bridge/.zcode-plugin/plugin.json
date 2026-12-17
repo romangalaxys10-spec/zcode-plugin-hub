@@ -1,0 +1,8 @@
+{
+  "name": "mika-bridge",
+  "version": "0.1.0",
+  "description": "Bridge ZCode to Mika (github.com/wangzan101/mika, Apache-2.0), an on-device AI agent on an Android phone, so desktop tasks can be handed to the phone. Wraps the documented mika CLI: check prerequisites (adb, phone online), connect over USB, then run the task lifecycle: send task text, list tasks, poll status, answer follow-up questions, fetch results, cancel. Payments and consent steps are phone-only and are never approved from the desktop.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

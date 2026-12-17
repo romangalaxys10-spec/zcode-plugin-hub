@@ -1,0 +1,13 @@
+{
+  "name": "agent-relay-marketplace",
+  "plugins": [
+    {
+      "name": "agent-relay",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Detects the four AntiGem coding agents (claude, codex, opencode, agy) and relays one-shot prompts to claude, codex, or opencode. Antigravity is detect-and-version only; its hub gRPC chat is out of scope.",
+      "displayName": "Agent Relay",
+      "category": "developer-tools"
+    }
+  ]
+}

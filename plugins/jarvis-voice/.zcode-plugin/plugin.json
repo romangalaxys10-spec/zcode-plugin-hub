@@ -1,0 +1,8 @@
+{
+  "name": "jarvis-voice",
+  "description": "Spoken AntiGem Jarvis updates on macOS: `say` for task events, finished work and approvals. No wake word, no microphone. Pairs with jarvis-tasks. Off until you call it.",
+  "version": "0.1.0",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

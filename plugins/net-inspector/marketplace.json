@@ -1,0 +1,13 @@
+{
+  "name": "net-inspector-marketplace",
+  "plugins": [
+    {
+      "name": "net-inspector",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Live view of what agent/MCP processes are talking to: lsof/nettop snapshots, port ownership, JSONL URL log tails, rollout-log URL lists, reverse-DNS host guesses. Caveat: not a TLS MITM; it cannot show request bodies, and stdio MCP servers have no HTTP traffic to inspect.",
+      "displayName": "Net Inspector",
+      "category": "developer-tools"
+    }
+  ]
+}

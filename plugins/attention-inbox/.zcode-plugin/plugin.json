@@ -1,0 +1,8 @@
+{
+  "name": "attention-inbox",
+  "version": "0.1.0",
+  "description": "Human-in-the-loop queue for ZCode: approvals, questions, stalls and failed work in one JSONL inbox. Show only what needs a person. Complements live-desk (read-only) and jarvis-tasks.",
+  "author": { "name": "Roman's zcode agent" },
+  "skills": "./skills",
+  "commands": "./commands"
+}

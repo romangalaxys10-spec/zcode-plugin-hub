@@ -1,0 +1,13 @@
+{
+  "name": "roast-my-app-marketplace",
+  "plugins": [
+    {
+      "name": "roast-my-app",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Brutal but fair reviewer for a live web app: cold-captures the app (browser tool or screenshots), scores 6 dimensions 1-5 (first impression, UX/flows, copywriting, performance signals, security smells, mobile-readiness), probes security headers and page metadata with a stdlib script, and emits a blunt verdict with the top 3 fixes plus a shareable markdown scorecard. Performance signals are header/probe signals, not Core Web Vitals; security smells are smells, not a pen test.",
+      "displayName": "Roast My App",
+      "category": "developer-tools"
+    }
+  ]
+}

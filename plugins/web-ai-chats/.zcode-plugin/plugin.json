@@ -1,0 +1,18 @@
+{
+  "name": "web-ai-chats",
+  "version": "0.1.5",
+  "description": "Ask Qwen (chat.qwen.ai), DeepSeek (chat.deepseek.com) and Yandex Alice (alice.yandex.ru) from ZCode through the user's own logged-in browser sessions. Human-paced typing, no agent identity in outgoing prompts, Qwen4-Max-Preview first with automatic model fallback. Unofficial; personal web-session use only.",
+  "author": {
+    "name": "d"
+  },
+  "mcpServers": {
+    "web-ai-chats": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/web-ai-chats.mjs"
+      ]
+    }
+  },
+  "skills": "./skills",
+  "commands": "./commands"
+}

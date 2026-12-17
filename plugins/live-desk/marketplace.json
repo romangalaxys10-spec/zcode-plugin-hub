@@ -1,0 +1,13 @@
+{
+  "name": "live-desk-marketplace",
+  "plugins": [
+    {
+      "name": "live-desk",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Read-only local web desk: watch ZCode sessions, conversations and today's token usage live, auto-refreshing, on a secret 127.0.0.1 link. Inspired by Mika's task desk.",
+      "displayName": "Live Desk",
+      "category": "productivity"
+    }
+  ]
+}
