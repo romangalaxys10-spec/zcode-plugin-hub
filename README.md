@@ -112,6 +112,7 @@ Independent Python/Swift-free implementations; Android/Termux parts stay on the 
 | [fast](https://github.com/romangalaxys10-spec/zcode-fast) | Fast mode speed protocol: one bash call, one line back, shortcut scripts with fable corpus recording, smart escalation clause |
 | [fable](https://github.com/romangalaxys10-spec/zcode-fable) | Self-improving experience layer: fable-family session retrieval, Laya triage + Headroom compression, /smart routing, ViMax/AI4Animation/Remotion video engines (vendored components attributed) |
 | [skydive](https://github.com/romangalaxys10-spec/zcode-skydive) | Full end-to-end Open Skydive desktop control: observe, locate (Valen-Decision), decide, annotate, approved actions; voice/text, local OCR, click gate (Apache-2.0) |
+| [ax](https://github.com/romangalaxys10-spec/zcode-ax) | Always-on Google AX Agent Executor: Task / Workspace / Gateway / Model, kubectl-shaped CLI, sandboxed agent workloads at scale (Apache-2.0) |
 
 
 ## Multi-model + swarm (Dec 2026)

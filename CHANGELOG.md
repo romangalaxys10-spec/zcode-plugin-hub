@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.5 - 2026-12-17
+
+- Added ax (Google Agent Executor, always-on) in Vibe coding.
+
 ## 0.4.4 - 2026-12-16
 
 - Added skydive (Open Skydive desktop control via MCP) in Vibe coding.
